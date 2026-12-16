@@ -53,7 +53,7 @@ function StoryHero({ topic, modified, sections }: {
                 <Image src={topic.art} alt="" fill sizes="(max-width: 679px) 90vw, (max-width: 1280px) 48vw, 570px" loading="eager" />
               </div>
             </div>
-          ) : <HandoverExample animated />}
+          ) : <HandoverExample />}
         </div>
         <nav aria-label="記事の目次" className={styles.contents}>
           <p>目次</p>

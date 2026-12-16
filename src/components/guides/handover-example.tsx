@@ -1,36 +1,7 @@
 import { ReplayHandover } from "./replay-handover"
 import styles from "./training-hero.module.css"
 
-const sources = {
-  mail: {
-    label: "メール",
-    title: "A社からのメール",
-    text: "月末までに納品していただけると助かります。納期が分かり次第、お知らせください。",
-  },
-  meeting: {
-    label: "商談メモ",
-    title: "A社との商談メモ",
-    text: "お客様は月末の納品を希望。製造部に確認し、金曜に回答すると伝えた。",
-  },
-  log: {
-    label: "顧客管理表",
-    title: "顧客管理表の進捗欄",
-    text: "初回提案書を送付済み。A社で検討中。発注の可否は先方からの回答待ち。",
-  },
-  proposal: {
-    label: "提案書",
-    title: "A社向け提案書の納期欄",
-    text: "納品日は製造部と調整のうえ、別途ご連絡いたします。",
-  },
-} as const
-
-const rows = [
-  { label: "進捗", value: "提案済み・回答待ち", source: sources.log },
-  { label: "お客様の希望", value: "月末の納品", source: sources.mail },
-  { label: "約束したこと", value: "金曜に納期を回答", source: sources.meeting },
-  { label: "次の対応", value: "製造部に納期を確認", source: sources.meeting },
-  { label: "確定納期", value: "要確認", source: sources.proposal },
-]
+const sources = { mail: "メール", meeting: "会議メモ", log: "申込一覧", proposal: "会場資料" }
 
 function SourceIcon({ kind }: { kind: keyof typeof sources }) {
   // The four sources appear only once, in the hero.
@@ -69,7 +40,7 @@ function SourceFlow() {
     <>
       <ul className={styles.sources} aria-label="参照する資料">
         {(Object.keys(sources) as (keyof typeof sources)[]).map(key => (
-          <li key={key}><SourceIcon kind={key} />{sources[key].label}</li>
+          <li key={key}><SourceIcon kind={key} />{sources[key]}</li>
         ))}
       </ul>
       <div className={styles.streams} aria-hidden="true">
@@ -85,52 +56,35 @@ function SourceFlow() {
   )
 }
 
-function HandoverSheet({ preview }: { preview: boolean }) {
+export function HandoverExample() {
+  const rows = [
+    ["参加予定", "32名"],
+    ["会場", "別館ホール"],
+    ["社内用", "9時集合・受付準備"],
+    ["社外用", "10時開始・別館へ"],
+    ["案内図", "要確認"],
+  ]
   return (
-    <div className={styles.sheet} id={preview ? undefined : "quote-example"}>
-      <p className={styles.heading}>A社の引き継ぎ資料<span>下書き</span></p>
-      {preview ? (
-        <dl>
-          {rows.map(({ label, value }) => (
-            <div className={styles.line} key={label}>
-              <dt>{label}</dt>
-              <dd><span className={styles.value}>{value}</span></dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        rows.map(({ label, value, source }) => (
-          <details key={label}>
-            <summary className={styles.line}>
-              <span>{label}</span>
-              <strong className={styles.value}>{value}</strong>
-              <span className={styles.origin}>{source.label}</span>
-            </summary>
-            <blockquote>
-              <p>{source.title}より</p>
-              {source.text}
-            </blockquote>
-          </details>
-        ))
-      )}
-    </div>
-  )
-}
-
-export function HandoverExample({ animated = false }: { animated?: boolean }) {
-  // Keep links shared before the handover example replaced the quote example.
-  return (
-    <figure className={animated ? styles.preview : styles.detail} id={animated ? undefined : "quote"}>
+    <figure className={styles.preview}>
       <div className={styles.workspace}>
-        {animated && <SourceFlow />}
+        <SourceFlow />
         <div className={styles.folder}>
-          <HandoverSheet preview={animated} />
+          <div className={styles.sheet}>
+            <p className={styles.heading}>説明会の案内資料<span>下書き</span></p>
+            <dl>
+              {rows.map(([label, value]) => (
+                <div className={styles.line} key={label}>
+                  <dt>{label}</dt>
+                  <dd><span className={styles.value}>{value}</span></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </div>
       <figcaption>
-        {!animated && <p>各行を開くと、元の記載を確認できます。</p>}
         <span>活用イメージ・架空の記入例</span>
-        {animated && <ReplayHandover />}
+        <ReplayHandover />
       </figcaption>
     </figure>
   )

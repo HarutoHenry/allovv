@@ -10,8 +10,8 @@ export function HeroIntro() {
         <p className={`font-display ${styles.location}`}>AI COMPANY — YOKOHAMA, JAPAN</p>
       </div>
       <h1 id="hero-title" className={styles.title}>
-        現場の仕事に、<br />
-        <span className={styles.accent}>使えるAI</span>を。
+        <span className={styles.headlineLine}>現場の仕事に、</span><br />
+        <span className={styles.headlineLine}><span className={styles.accent}>使えるAI</span>を。</span>
       </h1>
       <p className={styles.description}>
         <span>業務を洗い出し、</span><span>AIの実装から定着まで伴走いたします。</span>

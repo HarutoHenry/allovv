@@ -116,7 +116,8 @@
 }
 
 .accent {
-  background: linear-gradient(100deg, #36b9af 4%, #65a9cc 36%, #a28bc2 64%, #de81af 95%);
+  --ink: linear-gradient(100deg, #36b9af 4%, #65a9cc 36%, #a28bc2 64%, #de81af 95%);
+  background-image: var(--ink);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -301,6 +302,14 @@
   .title, .description, .cta { margin-top: var(--type-unit); }
 }
 
+/* Keep the first character clear of the moving left window on narrow screens. */
+@media (min-width: 640px) and (orientation: landscape) {
+  .description {
+    font-size: max(.75rem, 1.03cqw);
+    transform: translateX(max(0px, 50% - 14cqw));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .film video, .film canvas, .film picture:last-child { display: none; }
   .film picture:first-child { visibility: visible !important; }
@@ -452,9 +461,86 @@
   .copy { width: 96%; padding: 0; translate: 0 .5rem; }
   .motto { display: block; font-size: .78rem; letter-spacing: .1em; color: #365457; }
   .title { font-size: clamp(2.35rem, min(11.9vw, 10svh), 3.35rem); line-height: 1.2; margin-top: 1rem; letter-spacing: -.062em; text-indent: 0; }
-  .accent { background-image: linear-gradient(95deg, #137f77, #54879f 48%, #a65988); }
-  .description { font-size: clamp(.8rem, 3.4vw, .97rem); line-height: 1.9; margin-top: 1.05rem; }
+  .accent { --ink: linear-gradient(95deg, #137f77, #54879f 48%, #a65988); }
+  .description { font-size: clamp(.8rem, 3.4vw, .97rem); line-height: 1.9; margin-top: 1.05rem; transform: none; }
   .description span { display: block; white-space: nowrap; }
+}
+
+/* A single pass with a transparent centre reveals the live film underneath.
+   Animated WebP keeps the opening independent of Safari's video controls. */
+@media (prefers-reduced-motion: no-preference) {
+  .inflow {
+    --flow: url("/videos/allovv-inflow.webp");
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    container-type: size;
+    pointer-events: none;
+    /* The artwork clears itself. Only fade it out if image playback stalls. */
+    animation: firstPaint 180ms ease 300ms backwards, release 450ms ease 3400ms forwards;
+  }
+  .inflow::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: 100cqw;
+    height: 100cqh;
+    background: var(--flow) center / cover no-repeat;
+  }
+  @media (max-width: 639px), (max-width: 959px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    .inflow { --flow: url("/videos/allovv-inflow-mobile.webp"); }
+  }
+  @media (orientation: portrait) {
+    .inflow::before { width: 100cqh; height: 100cqw; rotate: 90deg; }
+  }
+
+  .hero {
+    --join: 1120ms;
+    .identity, .description, .cta, .mobileCta, .scrollMark {
+      animation: rise 620ms var(--ease-strong) calc(var(--join) + 140ms) backwards;
+    }
+    .description { animation-delay: calc(var(--join) + 455ms); }
+    .cta, .mobileCta { animation-delay: calc(var(--join) + 545ms); }
+    .scrollMark { animation-delay: calc(var(--join) + 640ms); }
+    .headlineLine {
+      display: inline-block;
+      text-indent: 0;
+      animation: surface 710ms var(--ease-strong) calc(var(--join) + 220ms) backwards;
+    }
+    .headlineLine:last-child { animation-delay: calc(var(--join) + 335ms); }
+    .accent {
+      background-image: linear-gradient(112deg, transparent 43%, #fff9 50%, transparent 57%), var(--ink);
+      background-size: 300% 100%, 100% 100%;
+      animation: glint 680ms ease-in-out calc(var(--join) + 600ms) backwards;
+    }
+  }
+  .hero:focus-within {
+    --join: -3s;
+    .inflow { visibility: hidden; }
+  }
+}
+
+@keyframes firstPaint {
+  from { background-color: #f8f8f8; }
+  to { background-color: transparent; }
+}
+@keyframes release {
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes rise {
+  from { opacity: 0; translate: 0 .8rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes surface {
+  from { opacity: 0; translate: 0 .38em; clip-path: ellipse(100% 160% at 30% 265%); }
+  to { opacity: 1; translate: 0 0; clip-path: ellipse(100% 160% at 50% 50%); }
+}
+@keyframes glint {
+  from { background-position: 100% 0, 0 0; }
+  to { background-position: 0 0, 0 0; }
 }
 
 /* Small first frames are embedded so even a delayed media request keeps the glass visible. */

@@ -8,9 +8,10 @@ import mobile from "./mobile-hero.module.css"
 export function HeroSection() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={styles.inflow} aria-hidden="true" />
       <div className={mobile.introFilm} aria-hidden="true" />
       <HeroIntro />
-      <a href="#mobile-initiatives" className={mobile.introLink}>取り組みを見る <span aria-hidden="true">↓</span></a>
+      <a href="#mobile-initiatives" className={`${mobile.introLink} ${styles.mobileCta}`}>取り組みを見る <span aria-hidden="true">↓</span></a>
       <div className={styles.stage}>
         <div className={styles.windows}>
           <MobileInitiativeWindows />

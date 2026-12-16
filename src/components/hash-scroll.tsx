@@ -187,6 +187,9 @@ export function HashScroll() {
           timer = setTimeout(step, TICK_MS)
           return
         }
+      } else if (readTarget() !== targetId) {
+        // A back navigation or a new anchor supersedes the initial destination.
+        return finish()
       }
 
       const el = document.getElementById(targetId)

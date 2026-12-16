@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { isAutoplayRefused, loadVideoAsImage } from "@/lib/video-as-image"
+import { mobileHeroMedia } from "@/lib/mobile-hero-media"
+import styles from "./hero-section.module.css"
 
 const VERT = `
   attribute vec2 a_pos;
@@ -39,9 +41,9 @@ const FRAG = `
 /** 指で触る端末（スマホ・タブレット）。カーソルの揺らぎはここでは起きようがないので、
     WebGL を通さずに素材をそのまま流す。縦持ちは軽いスマホ用動画を使う */
 const TOUCH = "(hover: none)"
-/** そのうち縦持ちの時だけ、縦に切り出した軽い方を使う。iPad を横にした時まで
-    縦長の素材を引き伸ばすと粗くなるので、横向きは元の動画をそのまま流す */
-const TALL = "(hover: none) and (orientation: portrait)"
+/** ヒーローのリンク配置に合わせ、縦長の画面では専用の構図を選ぶ。 */
+const TALL = "(orientation: portrait)"
+const TOUCH_TALL = `${TOUCH} and ${TALL}`
 /** 1px の透明な GIF。<picture> の mp4 を選ばないブラウザでは、ここに何も映らない */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
@@ -51,9 +53,13 @@ type Props = {
   /** スマホ用。縦長に切り出して軽くした同じ動画と、その1コマ目 */
   mobileSrc: string
   mobilePoster: string
+  /** Alternate transparent VP9 sources for browsers that do not render Apple's HEVC alpha. */
+  alphaWebm?: { landscape: string; portrait: string }
+  interactive?: boolean
 }
 
-export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
+export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster, alphaWebm, interactive = true }: Props) {
+  const stillRef = useRef<HTMLPictureElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const motionRef = useRef<HTMLImageElement>(null)
@@ -174,7 +180,8 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
       cvs.style.visibility = "hidden" // ネイティブ動画へ戻す
     }
     cvs.addEventListener("webglcontextlost", onContextLost)
-    const parent = cvs.parentElement!
+    // 動画の層はクリックを下の写真に通すため、カーソルはヒーロー全体で受ける。
+    const pointerArea = cvs.closest("section") ?? cvs.parentElement!
     const onMove = (e: MouseEvent) => {
       const r = cvs.getBoundingClientRect()
       mouse.current = {
@@ -184,8 +191,8 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
     }
     const onLeave = () => { mouse.current = { x: 0.5, y: 0.5 } }
 
-    parent.addEventListener("mousemove", onMove)
-    parent.addEventListener("mouseleave", onLeave)
+    pointerArea.addEventListener("mousemove", onMove)
+    pointerArea.addEventListener("mouseleave", onLeave)
     window.addEventListener("resize", resize)
     vid.addEventListener("loadedmetadata", updateCover)
 
@@ -207,8 +214,8 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
       rafRef.current = 0
       ioCanvas.disconnect()
       cvs.removeEventListener("webglcontextlost", onContextLost)
-      parent.removeEventListener("mousemove", onMove)
-      parent.removeEventListener("mouseleave", onLeave)
+      pointerArea.removeEventListener("mousemove", onMove)
+      pointerArea.removeEventListener("mouseleave", onLeave)
       window.removeEventListener("resize", resize)
       vid.removeEventListener("loadedmetadata", updateCover)
       gl.deleteTexture(tex)
@@ -222,27 +229,79 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
     const video = videoRef.current
     const img = motionRef.current
     if (!video || !img) return
+    const portrait = window.matchMedia(TALL)
     const touch = window.matchMedia(TOUCH).matches
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const phone = window.matchMedia(mobileHeroMedia)
+    const allowMotionImage = touch || Boolean(alphaWebm)
+    const still = stillRef.current
+    const posterImage = still?.querySelector("img")
+    const stage = still?.closest<HTMLElement>(`.${styles.stage}`)
+    const syncWindows = () => {
+      if (!alphaWebm || !stage || !still || !posterImage) return
+      const tall = portrait.matches
+      const expectedPoster = new URL(tall ? mobilePoster : poster, document.baseURI).href
+      const ready = posterImage.complete && posterImage.naturalWidth > 0 && posterImage.currentSrc === expectedPoster
+      const moving = still.dataset.layer === "video" && video.videoWidth > 0 && (video.videoHeight > video.videoWidth) === tall
+      const image = still.dataset.layer === "image" && img.complete && img.naturalWidth > 0 && (img.naturalHeight > img.naturalWidth) === tall
+      if (ready || moving || image) {
+        stage.dataset.windowFrame = tall ? "portrait" : "landscape"
+      } else {
+        delete stage.dataset.windowFrame
+      }
+    }
+    const setLayer = (layer: "still" | "video" | "image") => {
+      if (alphaWebm && still) {
+        still.dataset.layer = layer
+        syncWindows()
+      }
+    }
+    const frame = video.getBoundingClientRect()
+    let inView = frame.bottom > 0 && frame.top < window.innerHeight
+    const shouldPlay = () => inView && !document.hidden && !(alphaWebm && (reduced.matches || phone.matches))
     let imagePlayback = false
     let disposed = false
+    let frameCallback: number | undefined
     let idle: number | undefined
     let timer: ReturnType<typeof setTimeout> | undefined
     let scheduled = false
     /** PC で自動再生を断られ、mp4 を画像として読ませ始めたか（低電力モードの Safari） */
     let cancelImage: (() => void) | undefined
 
+    const showStill = () => {
+      if (frameCallback !== undefined) video.cancelVideoFrameCallback(frameCallback)
+      frameCallback = undefined
+      setLayer("still")
+    }
+    const showVideoFrame = () => {
+      if (!alphaWebm || frameCallback !== undefined || still?.dataset.layer === "video") return
+      const reveal = () => {
+        frameCallback = undefined
+        if (disposed || imagePlayback || !shouldPlay() || video.readyState < 2 || video.error) return
+        const urls = portrait.matches ? [mobileSrc, alphaWebm.portrait] : [src, alphaWebm.landscape]
+        if (urls.some(url => new URL(url, document.baseURI).href === video.currentSrc)) setLayer("video")
+      }
+      if (typeof video.requestVideoFrameCallback === "function") frameCallback = video.requestVideoFrameCallback(reveal)
+      else reveal()
+    }
+
     // SafariはMP4画像を初期HTMLから再生する。対応しないAndroidも、同じく
     // 初期HTMLにあるvideoを再生するので、Reactの起動まで取得を待たない。
     const selectImagePlayback = () => {
-      if (imagePlayback || !touch || !/\.mp4(\?|$)/.test(img.currentSrc) || !img.complete || img.naturalWidth === 0) return
+      if (alphaWebm && reduced.matches) return
+      if (imagePlayback || !allowMotionImage || !img.complete || img.naturalWidth === 0) return
+      if (img.currentSrc !== new URL(portrait.matches ? mobileSrc : src, document.baseURI).href) return
       showImage()
     }
     const showImage = () => {
       imagePlayback = true
-      img.style.visibility = "visible"
+      showStill()
+      const visible = shouldPlay()
+      img.style.visibility = visible ? "visible" : "hidden"
+      setLayer(visible ? "image" : "still")
       video.pause()
       video.preload = "none"
-      // 同じ動画を二重にデコードし続けない。静止画は下に常に残す。
+      // 同じ動画を二重にデコードし続けない。
       video.querySelectorAll("source").forEach(source => source.removeAttribute("src"))
       video.load()
       video.style.visibility = "hidden"
@@ -250,11 +309,12 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
     const restoreVideoPlayback = () => {
       imagePlayback = false
       img.style.visibility = "hidden"
+      showStill()
       video.style.visibility = "visible"
       video.preload = "auto"
-      const sources = video.querySelectorAll("source")
-      sources[0]?.setAttribute("src", mobileSrc)
-      sources[1]?.setAttribute("src", src)
+      video.querySelectorAll("source").forEach(source => {
+        if (source.dataset.src) source.src = source.dataset.src
+      })
       video.load()
       tryPlay()
     }
@@ -265,7 +325,7 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
       if (touch || cancelImage) return
       cancelImage = loadVideoAsImage(
         img,
-        src,
+        portrait.matches ? mobileSrc : src,
         () => {
           // 読み込みを待つあいだにクリックで動き出したなら、動画と揺らぎのままにする
           if (disposed || !video.paused) return
@@ -275,7 +335,7 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
       )
     }
     const tryPlay = () => {
-      if (!disposed && !imagePlayback && !document.hidden) {
+      if (!disposed && !imagePlayback && shouldPlay() && video.paused) {
         video.muted = true
         video.play().catch((error) => {
           if (isAutoplayRefused(error)) fallBackToImage()
@@ -283,46 +343,106 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
       }
     }
     const afterPlaying = () => {
-      if (touch || scheduled) return
+      if (!shouldPlay()) {
+        video.pause()
+        return
+      }
+      showVideoFrame()
+      if (!interactive || touch || scheduled) return
       scheduled = true
       const enable = () => { if (!disposed) setEnhance(true) }
       if ("requestIdleCallback" in window) idle = window.requestIdleCallback(enable, { timeout: 1000 })
       else timer = setTimeout(enable, 0)
     }
-    const onVisibility = () => { if (!document.hidden) tryPlay() }
+    const onVisibility = () => {
+      const visible = shouldPlay()
+      if (imagePlayback) {
+        img.style.visibility = visible ? "visible" : "hidden"
+        setLayer(visible ? "image" : "still")
+      } else if (!visible) {
+        showStill()
+        video.pause()
+      } else if (video.paused) {
+        tryPlay()
+      } else {
+        showVideoFrame()
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting
+      onVisibility()
+    })
+    observer.observe(video)
+    const onVideoError = () => {
+      if (!imagePlayback) showStill()
+    }
+    const onImageError = () => {
+      img.style.visibility = "hidden"
+      if (imagePlayback) restoreVideoPlayback()
+    }
+    const onOrientation = () => {
+      cancelImage?.()
+      cancelImage = undefined
+      restoreVideoPlayback()
+      if (allowMotionImage) selectImagePlayback()
+    }
+    portrait.addEventListener("change", onOrientation)
+    if (alphaWebm) phone.addEventListener("change", onOrientation)
+    posterImage?.addEventListener("load", syncWindows)
+    posterImage?.addEventListener("error", syncWindows)
+    syncWindows()
+    if (alphaWebm) reduced.addEventListener("change", onOrientation)
     video.addEventListener("playing", afterPlaying)
+    video.addEventListener("error", onVideoError)
+    video.addEventListener("emptied", onVideoError)
     video.addEventListener("loadeddata", tryPlay)
     video.addEventListener("canplay", tryPlay)
     document.addEventListener("visibilitychange", onVisibility)
+    window.addEventListener("pageshow", onVisibility)
     document.addEventListener("pointerdown", tryPlay)
-    if (touch) {
+    if (allowMotionImage) {
       selectImagePlayback()
       // Reactが起動する前に画像としての読込が失敗済みなら、videoを残す。
       if (img.complete && img.naturalWidth === 0) img.style.visibility = "hidden"
       img.addEventListener("load", selectImagePlayback)
-      img.addEventListener("error", restoreVideoPlayback)
+      img.addEventListener("error", onImageError)
     }
     tryPlay()
     if (!video.paused && video.readyState >= 2) afterPlaying()
     return () => {
       disposed = true
+      showStill()
+      observer.disconnect()
       cancelImage?.()
       if (idle !== undefined) window.cancelIdleCallback(idle)
       if (timer !== undefined) clearTimeout(timer)
+      portrait.removeEventListener("change", onOrientation)
+      phone.removeEventListener("change", onOrientation)
+      posterImage?.removeEventListener("load", syncWindows)
+      posterImage?.removeEventListener("error", syncWindows)
+      reduced.removeEventListener("change", onOrientation)
       video.removeEventListener("playing", afterPlaying)
+      video.removeEventListener("error", onVideoError)
+      video.removeEventListener("emptied", onVideoError)
       video.removeEventListener("loadeddata", tryPlay)
       video.removeEventListener("canplay", tryPlay)
       document.removeEventListener("visibilitychange", onVisibility)
+      window.removeEventListener("pageshow", onVisibility)
       document.removeEventListener("pointerdown", tryPlay)
       img.removeEventListener("load", selectImagePlayback)
-      img.removeEventListener("error", restoreVideoPlayback)
+      img.removeEventListener("error", onImageError)
     }
-  }, [src, mobileSrc])
+  }, [src, mobileSrc, poster, mobilePoster, interactive, alphaWebm])
+
+  const motionMedia = alphaWebm ? `(prefers-reduced-motion: no-preference) and (not ${mobileHeroMedia})` : undefined
+  const portraitMedia = motionMedia ? `${motionMedia} and ${TALL}` : TALL
+  const mp4Type = alphaWebm ? 'video/quicktime; codecs="hvc1"' : "video/mp4"
 
   return (
     <>
       {/* 静止画は動画より下に置く。再生中の映像をReact起動まで覆わない。 */}
-      <picture>
+      <picture ref={stillRef} className={alphaWebm ? styles.alphaStill : undefined}>
+        {alphaWebm && <source media={mobileHeroMedia} srcSet={BLANK} />}
         <source media={TALL} srcSet={mobilePoster} />
         <img
           src={poster}
@@ -337,7 +457,6 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
           WebGLや機種判定の完了を待たせない。縦持ちスマホは軽い素材を選ぶ。 */}
       <video
         ref={videoRef}
-        poster={poster}
         autoPlay
         loop
         muted
@@ -345,20 +464,22 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster }: Props) {
         preload="auto"
         className="bg-video absolute inset-0 w-full h-full object-cover pointer-events-none"
       >
-        <source src={mobileSrc} type="video/mp4" media={TALL} />
-        <source src={src} type="video/mp4" />
+        <source src={mobileSrc} data-src={mobileSrc} type={mp4Type} media={portraitMedia} />
+        {alphaWebm && <source src={alphaWebm.portrait} data-src={alphaWebm.portrait} type='video/webm; codecs="vp9"' media={portraitMedia} />}
+        <source src={src} data-src={src} type={mp4Type} media={motionMedia} />
+        {alphaWebm && <source src={alphaWebm.landscape} data-src={alphaWebm.landscape} type='video/webm; codecs="vp9"' media={motionMedia} />}
       </video>
 
-      <canvas
+      {interactive && <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full pointer-events-none"
-      />
+      />}
 
       {/* スマホ：Safari はここで mp4 を選んで流す。それ以外は透明な1pxのまま。
           PC でも、低電力モードの Safari に自動再生を断られた時だけ、ここに mp4 を入れて流す */}
       <picture>
-        <source media={TALL} type="video/mp4" srcSet={mobileSrc} />
-        <source media={TOUCH} type="video/mp4" srcSet={src} />
+        <source media={alphaWebm ? portraitMedia : TOUCH_TALL} type="video/mp4" srcSet={mobileSrc} />
+        <source media={alphaWebm ? motionMedia : TOUCH} type="video/mp4" srcSet={src} />
         <img
           ref={motionRef}
           src={BLANK}

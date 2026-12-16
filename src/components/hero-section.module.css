@@ -1,0 +1,464 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: max(36rem, 100svh);
+  overflow: hidden;
+  background: #f8f8f8;
+  color: var(--navy);
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(100%, 224svh);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  --frame-width: 1280;
+  --window-mask: var(--wide-window-mask, url("/videos/glass-windows-wide-mask.webp?v=4"));
+  background: linear-gradient(145deg, #f8f8f8 7%, #d8ecea 35%, #e4e9f0 57%, #f2e6ed 78%, #f8f8f8);
+}
+
+.stage::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(to bottom, #f8f8f8, transparent 5% 97%, #f8f8f8);
+}
+@media (min-width: 768px) and (orientation: portrait), (min-aspect-ratio: 224/100) {
+  .stage::after {
+    background:
+      linear-gradient(to right, #f8f8f8, transparent 5% 95%, #f8f8f8),
+      linear-gradient(to bottom, #f8f8f8, transparent 5% 97%, #f8f8f8);
+  }
+}
+.film, .windows {
+  position: absolute;
+  inset: 0;
+}
+
+.windows {
+  z-index: 1;
+  background: #f6f6f6;
+  /* Covers every opening in the entire loop, with clearance around the moving rim. */
+  mask: var(--window-mask) center / 100% 100% no-repeat;
+}
+
+.film {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.film :is(img, video) { object-fit: fill; }
+.film > picture { position: absolute; inset: 0; display: block; }
+.film { background-size: 100% 100%; background-repeat: no-repeat; }
+
+@media (orientation: landscape) {
+  .stage:not([data-window-frame="landscape"]) .film { background-image: var(--wide-first-frame); }
+}
+@media (orientation: portrait) {
+  .stage:not([data-window-frame="portrait"]) .film { background-image: var(--tall-first-frame); }
+}
+@media (scripting: enabled) {
+  @media (orientation: landscape) {
+    .stage:not([data-window-frame="landscape"]) .windows { opacity: 0; }
+  }
+  @media (orientation: portrait) {
+    .stage:not([data-window-frame="portrait"]) .windows { opacity: 0; }
+  }
+}
+
+/* The transparent film and its still must never be composited on top of each other. */
+.alphaStill ~ video, .alphaStill ~ picture { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .alphaStill:is([data-layer="video"], [data-layer="image"]) > img { opacity: 0; }
+  .alphaStill[data-layer="video"] ~ video, .alphaStill[data-layer="image"] ~ picture { opacity: 1; }
+}
+
+.copy {
+  position: relative;
+  z-index: 3;
+  width: 43%;
+  padding: 6.25rem 0 5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.copy > :is(.identity, h1, p) { width: fit-content; margin-inline: auto; pointer-events: auto; }
+
+.motto {
+  font-size: clamp(.8rem, 1.05vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .055em;
+}
+
+.location {
+  margin-top: .35em;
+  font-size: clamp(.57rem, .72vw, .72rem);
+  line-height: 1.5;
+  letter-spacing: .19em;
+  color: #536770;
+}
+
+.title {
+  margin: clamp(1.5rem, 2.1vw, 2.5rem) auto 0;
+  font-size: clamp(1.6rem, 4vw, 5rem);
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  text-indent: .25em;
+}
+
+.accent {
+  background: linear-gradient(100deg, #36b9af 4%, #65a9cc 36%, #a28bc2 64%, #de81af 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.description {
+  margin: clamp(1rem, 1.5vw, 1.8rem) auto 0;
+  color: #324950;
+  font-size: clamp(.82rem, 1.03vw, 1.1rem);
+  font-weight: 500;
+  line-height: 1.85;
+}
+
+.description span { display: inline-block; }
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .7em;
+  min-height: 44px;
+  margin-top: clamp(1.2rem, 1.9vw, 2rem);
+  padding: .75em 1.8em;
+  border-radius: 2rem;
+  font-size: clamp(.84rem, .98vw, 1rem);
+  pointer-events: auto;
+}
+
+.lens {
+  /* Both backplates and their contents follow the film's native pixel grid. */
+  --pixel: calc(100cqw / var(--frame-width));
+  position: absolute;
+  left: calc(var(--x) * var(--pixel));
+  top: calc(var(--y) * var(--pixel));
+  width: calc(var(--w) * var(--pixel));
+  height: calc(var(--h) * var(--pixel));
+  display: grid;
+  place-items: center;
+  color: #173e46;
+  --cover-title-size: 1.8cqw;
+  -webkit-tap-highlight-color: rgb(53 109 112 / 12%);
+}
+
+/* The rectangular print extends beyond the moving opening on all four sides. */
+.realEstate {
+  --x: 844;
+  --y: 111;
+  --w: 432;
+  --h: 252;
+}
+.industry {
+  --x: 32;
+  --y: 258;
+  --w: 450;
+  --h: 320;
+  color: #44344e;
+  background: #f5edf3;
+}
+
+.estatePrint {
+  --art-left: calc(47 * var(--pixel));
+  --art-top: calc(30 * var(--pixel));
+  --art-width: calc(348 * var(--pixel));
+  --art-height: calc(var(--art-width) * 680 / 1200);
+  transform-origin: calc(436 * var(--pixel)) calc(162 * var(--pixel));
+  transform: scale(1.22);
+  background: #000;
+}
+
+.thumbnail {
+  inset: var(--art-top) auto auto var(--art-left);
+  width: var(--art-width);
+  height: var(--art-height);
+  position: absolute;
+  display: block;
+  object-fit: contain;
+}
+
+/* Carry the building at the right of the photograph past the opening.
+   The lettering stays at the photograph's original scale. */
+.estatePrint::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset: var(--art-top) 0 auto calc(var(--art-left) + var(--art-width) * .8);
+  height: var(--art-height);
+  background: url("/images/initiatives/real-estate-neon.webp") right center / 500% 100% no-repeat;
+}
+
+.trainingThumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #05143e;
+}
+.industry:not(.mobileLens):focus-visible::after {
+  content: "";
+  position: absolute;
+  left: 37%;
+  top: 61%;
+  width: 19%;
+  height: 2px;
+  background: #e5dfff;
+}
+.realEstate:focus-visible { outline: none; }
+.realEstate:focus-visible::after {
+  content: "";
+  position: absolute;
+  left: 51%;
+  top: 77%;
+  width: 14%;
+  height: 2px;
+  background: #ddfff6;
+}
+
+.estatePrint:focus-visible::after { top: 72%; z-index: 2; }
+
+.cta:focus-visible {
+  outline: 3px solid #265965;
+  outline-offset: 4px;
+}
+
+.scrollMark {
+  position: absolute;
+  z-index: 3;
+  bottom: 6%;
+  width: .8rem;
+  height: .8rem;
+  border: solid #415965;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+@media (orientation: portrait) {
+  .hero {
+    --portrait-height: max(100svh, 133.333vw, 40rem);
+    min-height: var(--portrait-height);
+  }
+  .stage {
+    width: min(100%, calc(var(--portrait-height) * .5625));
+    aspect-ratio: 9 / 16;
+    --frame-width: 576;
+    --window-mask: var(--tall-window-mask, url("/videos/glass-windows-tall-mask.webp?v=4"));
+  }
+  .realEstate { --x: 140; }
+  .industry { --x: 4; --y: 690; }
+  .lens { --cover-title-size: 4.2cqw; }
+  .copy { width: min(100%, 34rem); padding: .75rem 1rem 0; }
+  .title { font-size: clamp(2.05rem, 8.3vw, 3.6rem); margin-top: .75rem; }
+  .description { margin-top: .75rem; font-size: clamp(.83rem, 3.35vw, 1rem); word-break: keep-all; overflow-wrap: anywhere; }
+  .cta { margin-top: .75rem; }
+  .scrollMark { display: none; }
+}
+
+/* The tablet and desktop copy measures the same frame as the two windows. */
+@media (min-width: 768px) {
+  .hero {
+    --scene-width: min(100%, 224svh);
+    --type-unit: 1cqw;
+  }
+  .stage, .copy { width: var(--scene-width); }
+  .copy {
+    container-type: inline-size;
+    padding: 1.25rem 0 0;
+  }
+  .motto, .location, .title, .description span, .cta { white-space: nowrap; }
+  .motto { font-size: max(.75rem, calc(1.05 * var(--type-unit))); }
+  .location { font-size: max(.57rem, calc(.72 * var(--type-unit))); }
+  .title { font-size: calc(4 * var(--type-unit)); margin-top: calc(2.1 * var(--type-unit)); }
+  .description { font-size: max(.8125rem, calc(1.03 * var(--type-unit))); margin-top: calc(1.5 * var(--type-unit)); }
+  .cta { font-size: max(.8125rem, calc(.98 * var(--type-unit))); margin-top: calc(1.9 * var(--type-unit)); }
+}
+
+@media (min-width: 768px) and (orientation: portrait) {
+  .hero {
+    --scene-width: min(100%, calc(var(--portrait-height) * .5625));
+    --type-unit: 2.1cqw;
+  }
+  .copy { padding-top: .75rem; }
+  .title, .description, .cta { margin-top: var(--type-unit); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film video, .film canvas, .film picture:last-child { display: none; }
+  .film picture:first-child { visibility: visible !important; }
+}
+
+/* The two prints sit under the same transparent film as the desktop artwork. */
+.mobileLens { display: none; }
+
+@media (max-width: 767px) and (orientation: portrait),
+       (max-width: 959px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .windows > .lens:not(.mobileLens) { display: none; }
+
+  .mobileLens {
+    display: block;
+    pointer-events: none;
+    overflow: hidden;
+    color: #f7fffe;
+  }
+  /* Cover the entire swept opening, including the wider preview film. */
+  .mobileLens.realEstate {
+    --x: 0; --y: 0; --w: 576; --h: 440;
+    background: #050b0e;
+  }
+  .mobileLens.realEstate::before {
+    content: "";
+    position: absolute;
+    inset: 18% 0 12% 73%;
+    background: linear-gradient(to right, #050b0e, transparent 38%),
+      url("/images/initiatives/real-estate-neon.webp") right center / 460% 100% no-repeat;
+  }
+  .mobileLens.industry {
+    --x: 0; --y: 600; --w: 576; --h: 424;
+    background: linear-gradient(35deg, #071336 20%, #244fa6 30%, #87cfff 30.3%, #183e8c 30.8%, #10265e 45%, #0a173e 78%);
+  }
+  .windowLabel {
+    position: absolute;
+    left: calc(313 * var(--pixel));
+    top: calc(234 * var(--pixel));
+    translate: -50% -50%;
+    display: grid;
+    justify-items: center;
+    gap: .25em;
+    white-space: nowrap;
+    font-size: clamp(1rem, 5.55cqw, 2rem);
+    line-height: 1.2;
+  }
+  /* The artwork fills the backplate. Only the visible window accepts taps. */
+  .windowLabel { pointer-events: auto; }
+  .windowLabel::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    rotate: 16deg;
+    width: calc(325 * var(--pixel));
+    height: calc(138 * var(--pixel));
+    clip-path: ellipse(50% 50%);
+  }
+  .industry .windowLabel::before { rotate: 29deg; height: calc(154 * var(--pixel)); }
+  .industry .windowLabel { left: calc(216 * var(--pixel)); top: calc(250 * var(--pixel)); }
+  .windowLabel strong {
+    letter-spacing: -.035em;
+    color: #defff7;
+    text-shadow: 0 0 .38em #55d4bf66;
+  }
+  .industry .windowLabel strong { color: #edfaff; text-shadow: 0 0 .38em #57b8ff75; }
+  .windowLabel small, .windowLabel > span {
+    font-size: max(.67rem, .51em);
+    line-height: 1.4;
+    letter-spacing: .045em;
+    font-weight: 600;
+  }
+  .windowLabel small { color: #d0dfff; }
+  .windowLabel i { font-style: normal; }
+  .mobileLens:focus-visible::after { content: none; }
+  .mobileLens:focus-visible .windowLabel > span { text-decoration: underline 2px; text-underline-offset: .24em; }
+}
+
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero {
+    --portrait-height: max(100svh, 35rem);
+    min-height: var(--portrait-height);
+  }
+
+  .stage {
+    width: min(100%, calc(var(--portrait-height) * .625));
+    top: calc(50% + 1.25rem);
+  }
+
+  .location { display: none; }
+
+  .copy {
+    width: min(88%, 28rem);
+    padding: 0;
+    translate: 0 1.25rem;
+  }
+  .motto { color: #385962; font-size: .75rem; letter-spacing: .08em; }
+  .title {
+    margin-top: .6rem;
+    font-size: clamp(2.15rem, min(10.6vw, 6.4svh), 3.7rem);
+    line-height: 1.15;
+    letter-spacing: -.045em;
+    text-indent: .18em;
+  }
+  .description {
+    margin-top: .75rem;
+    font-size: clamp(.83rem, 3.5vw, 1rem);
+    line-height: 1.65;
+  }
+  .description span { display: block; }
+  .cta {
+    min-height: 44px;
+    margin-top: .65rem;
+    padding: .55em 1.55em;
+    font-size: .83rem;
+  }
+}
+
+@media (max-width: 767px) and (orientation: portrait) and (min-aspect-ratio: 5/8) {
+  .stage::after {
+    background: linear-gradient(to right, #f8f8f8, transparent 6% 94%, #f8f8f8),
+      linear-gradient(to bottom, #f8f8f8, transparent 5% 97%, #f8f8f8);
+  }
+}
+
+@media (max-width: 767px) and (max-height: 650px) and (orientation: portrait) {
+  .motto { display: none; }
+  .title { margin-top: 0; }
+  .description, .cta { margin-top: .4rem; }
+}
+
+@media (max-width: 959px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .mobileLens.realEstate { --x: 700; --y: 48; --w: 580; --h: 350; }
+  .mobileLens.industry { --x: 0; --y: 225; --w: 520; --h: 394; }
+  .windowLabel { left: 61%; top: 52%; font-size: clamp(1rem, 2.6cqw, 1.5rem); }
+  .industry .windowLabel { left: 48%; top: 49%; }
+  .hero { min-height: max(100svh, 22rem); }
+  .copy { padding: 4rem 0 0; }
+  .location, .scrollMark { display: none; }
+  .title { margin-top: .35rem; }
+  .description, .cta { margin-top: .45rem; }
+  .description span { display: block; }
+}
+
+@media (max-width: 639px), (max-width: 959px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .hero { min-height: max(100svh, 22rem); }
+  .stage, .scrollMark, .copy .cta, .location { display: none; }
+  .copy { width: 96%; padding: 0; translate: 0 .5rem; }
+  .motto { display: block; font-size: .78rem; letter-spacing: .1em; color: #365457; }
+  .title { font-size: clamp(2.35rem, min(11.9vw, 10svh), 3.35rem); line-height: 1.2; margin-top: 1rem; letter-spacing: -.062em; text-indent: 0; }
+  .accent { background-image: linear-gradient(95deg, #137f77, #54879f 48%, #a65988); }
+  .description { font-size: clamp(.8rem, 3.4vw, .97rem); line-height: 1.9; margin-top: 1.05rem; }
+  .description span { display: block; white-space: nowrap; }
+}
+
+/* Small first frames are embedded so even a delayed media request keeps the glass visible. */
+:where(.hero) {
+  --wide-first-frame: url("data:image/webp;base64,UklGRqYFAABXRUJQVlA4WAoAAAAQAAAAjwAAUAAAQUxQSPoBAAARkHlt/xZP9zmPfzXqD4h/OjSWpnk0FKZxvm9D0fBoPBbGg1kafvZ16tuZz9ruiYgJsH8or8u8rH8Jy6OrzlkSQkiy/HKdnFv6MmWjPprRr6lOASTpN5IEcL6tLj2rABKbJeDj5lCfgNhZgnz0pgURUULN6kqPRFxBdndkSRHRBeXTjYFDSoR2ceKGjgCCrPdhFEcV5JMHdkIHQSJ88uAh6SAguDhgV9BRQJQO2FXoMIjOAXtkoKOg8HTAllqgo/DJA7OxAKRDqPHB7FEIpAPwaYd5+NTUddPdxvmdmE11CkhxRDJvGsuEPyen+j6/D7PlVgRA0m5Cd9vaCdDv+TUp7+vbMLPnpzwASNIWSZDebWsP4lVJQNbO78PM5luVid/qRX5Nm8W2riliswRJs7wRM1unvj6ngZdDVt0W2z6wrwTpp7fy23Ua+q65VNWl6frhaft2aBdAkE/v5pjtfkiE/q8CBI0/1yggSncGIotidWYOkRClM3ZCcRC1M000xNWXUURTmFyxM4qE+FhdGeIhWlesQLFQeLoyJygapSs2CEUCTa5YD4okal+sF4qVrb7YkCLFAE3O2FyAojB4Y3ZNQYrw8MeWNgFJu0jJ4pDZ3GWApE0SnTm93suEX/Uy0Jjjy70+JbyelA/zfh77tiry8zkvL90w2/+IA1ZQOCCGAwAAcBwAnQEqkABRAD65UKFLpySjIatUO+DgFwljJwG+B6OiwaaNw+4425rJbOz/lfMQzJt3gWysZU+Ub+JMn7CFyRAR1af1uPRGrvzZhx/I0zkAMIKozPtN9tABbLyKeYS+FTKpLX/PUPZV1unw1iHWR+QuFi05++B7QgPAqY/IWGmqeZTYSEwSZApQY2SvR0u7ekmg+fVwgsDwgLzP9iSZL0u3dYxitgwh2JPr5A9SGQVOHfKU9h8qcH6DAdK+AMyc20keBb2F+t9fw+LgKymUrFmkzQcgO7VU8MpfykcIwiHerEYser4cpz66xxgA/vc/hZLb4sztrK2hDnUGS9FJy5lcC85A28koXg4ljW6qHl68YBFadqQlwcJBr4eSMX7J++2ctm0LfWRPSEqvQu2iRKP3vf0JpEhEO2XTnHyE4JEpgHCIYRZH9nvMKt6TuVFwYusR87MUAGSTemwVEqymrHbc6P8/L7Wbs0QxT6xI1uHLJS85eA30LwgaAS1vxIHUDJmJgsFSBEGPEzqXXz6+zz7e3/0fpvOQQ86eAOT6OtFTfrA4bbPAzcBwbX8KVkGEXFa+0nmOJzf+sWSWFKAM+qYXgMyE7H7ANz+Ey8BeKgdJxH9ZF42LNl4C6tQBCnO99QF//piv/02V//2pbldWiDXErwFCqhR+SUWPLf6ebO+pHqlBaxWQx1KXyRCr+JUHJnv9+ZMrIGh2v87qWfmWXDPvPX5FaNrBw3P4LSjpt6LzQAE0oampaFUmVUaJOECtGaNgauTaPCB/U3vQ/XkunmWupb3eKDnw63/rKY1auVgOKSPlgJ+0MpMMgD7ogRuzVVIF5lg1y4tqQdNo+sMMeLFnWdvltSi5GxG6S8A9dki2shh73fsehfl9Ru3/q5UBX2rZmBsLy9k878vIO/yWXYehhMbyLBl+oaMO+hbIA363JFzETXX2lPejrmAWswD/ZH0m5eYn8bARRDtIdImzJGZRnEFvvsKxKwZX6/At4BUr3VY9i4Ho9JSh58qTYlgvdB0A3+5+vga86x3DLPxJos86L36P/xHefglNesoDsHzgrbfNXyB36/NeVbINZNV8/5Z+e5nDMOlPlgBCwWgWhalyj7aNzAFjcAv5eYPbP/uAgGSLCmLZqxcqjuM7A34lBrTt9rlClcfXIvJ5bL2PKQnNOQA0NDAOQMFGV35N8RjotAgAAAA=");
+  --tall-first-frame: url("data:image/webp;base64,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");
+}

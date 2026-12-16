@@ -12,6 +12,7 @@ const serviceLinks = [
   { href: "/services/web", label: "ホームページ制作" },
   { href: "/services/ai-consulting", label: "AI導入コンサル・料金" },
   { href: "/services/ai-training", label: "AI活用研修" },
+  { href: "/#creative", label: "AIクリエイティブ制作・映像例" },
   { href: "/guides", label: "AI導入・業務改善ガイド" },
   { href: "/faq", label: "よくあるご質問" },
 ]
@@ -19,6 +20,7 @@ const serviceLinks = [
 const companyLinks = [
   { href: "/#about", label: "会社概要" },
   { href: "/about", label: "代表プロフィール" },
+  { href: "/initiatives", label: "Allovvの取り組み" },
   { href: "/#news", label: "ニュース" },
   { href: "/#blog", label: "ブログ" },
   { href: "/#contact", label: "お問い合わせ" },

@@ -5,6 +5,7 @@ import urllib.request
 import urllib.error
 import urllib.parse
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from html.parser import HTMLParser
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:3000'
@@ -69,6 +70,24 @@ for name in ['不動産','物流・運送','人が確認すること','何を一
 for path in ['/guides/ai-workflow','/guides/fde-dx-ax-si']:
     assert any(o.get('@type')=='Article' for o in pages[path].json)
     assert len(''.join(pages[path].text))>1500
+guide = '/guides/real-estate-ai'
+for path in ['/', '/guides', '/initiatives', '/services/ai-consulting']:
+    assert guide in pages[path].links, (path, 'missing guide link')
+for path,page in pages.items():
+    if path.startswith('/guides/'):
+        article = next(o for o in page.json if o.get('@type')=='Article')
+        entry = next(n for n in ET.fromstring(xml) if n.findtext('{*}loc') == PUBLIC+path)
+        modified = datetime.fromisoformat(article['dateModified'])
+        assert modified == datetime.fromisoformat(entry.findtext('{*}lastmod').replace('Z','+00:00'))
+        assert page.meta['og:type']=='article' and page.meta['article:modified_time']==article['dateModified']
+        assert article['headline'] in ''.join(page.text)
+assert '/#real-estate-demo' in pages[guide].links and '/#contact' in pages[guide].links
+for article_path,note_path in [
+    (guide, 'https://note.com/allovv/n/n22a8bed3790b'),
+    ('/guides/ai-training-fde', 'https://note.com/allovv/n/n1b2bae850d35'),
+]:
+    assert article_path in pages['/'].links and article_path in pages['/initiatives'].links
+    assert note_path in pages[article_path].links and '/#contact' in pages[article_path].links
 status,robots,_=fetch('/robots.txt');assert status==200 and 'Disallow: /admin' in robots and 'Disallow: /api/' in robots and PUBLIC+'/sitemap.xml' in robots
 status,html,_=fetch('/this-page-does-not-exist-seo-check');assert status==404 and 'noindex' in Page(html).meta.get('robots','')
 status,html,_=fetch('/admin/login');assert status==200 and 'noindex' in Page(html).meta.get('robots','')

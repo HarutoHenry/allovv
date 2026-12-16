@@ -7,8 +7,6 @@ import { checkFormToken, consumeSendQuota, issueFormToken } from "@/lib/contact/
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 const TYPE_LABELS: Record<string, string> = {
   service: "サービスについて",
   consulting: "AI導入・業務改善のご相談",
@@ -245,6 +243,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "入力内容をご確認ください", fieldErrors }, { status: 400 })
   }
 
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    return NextResponse.json({ error: "現在メールを送信できません" }, { status: 503 })
+  }
+
   // 4. 送信回数の上限（同じ接続元・同じ宛先への連続送信を止める）
   if (!(await consumeSendQuota(clientIp(req), email.email))) {
     return NextResponse.json(
@@ -258,6 +261,7 @@ export async function POST(req: Request) {
 
   // 5. 事業者への通知（これが本命なので失敗したらエラーを返す）
   const owner = ownerNotification(payload)
+  const resend = new Resend(apiKey)
   const { error } = await resend.emails.send({
     from: "Allovv Contact <noreply@allovv.com>",
     to: process.env.CONTACT_TO_EMAIL!,

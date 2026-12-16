@@ -149,7 +149,7 @@ export function ContactSection() {
   const emailDescribedBy = [errors.email && "email-error", suggestion && "email-hint"].filter(Boolean).join(" ")
 
   return (
-    <section id="contact" className="py-28 md:py-36 bg-soft-bg">
+    <section id="contact" className="py-[clamp(7rem,10vw,9rem)] bg-soft-bg">
       <div ref={ref} className="max-w-[640px] mx-auto px-5">
         {/* Section Label */}
         <p className={`font-display font-light text-xs tracking-[0.2em] uppercase text-[#7dd8ca] mb-6 text-center transition-all duration-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
@@ -161,10 +161,11 @@ export function ContactSection() {
           お問い合わせ
         </h2>
 
-        <p className="text-navy/70 text-sm leading-[1.9] text-center mb-10">
-          改善したい業務と、いま使っている資料・ツールをお聞かせください。<br />
-          内容が決まっていない場合は、業務の洗い出しからご相談いただけます。<br />
-          初回は機密情報・個人情報を含まない範囲でお書きください。
+        <p className="text-navy/70 text-sm leading-[1.9] text-center text-balance mb-10">
+          改善したい業務をお聞かせください。<br />
+          まだ決まっていなくても大丈夫です。<br />
+          普段のお仕事の流れを伺いながら、<br />
+          どこから始めるか一緒に考えます。
         </p>
 
         {/* Form */}
@@ -316,10 +317,13 @@ export function ContactSection() {
               onChange={handleChange}
               maxLength={5000}
               aria-invalid={!!errors.message}
-              aria-describedby={errors.message ? "message-error" : undefined}
+              aria-describedby={errors.message ? "message-help message-error" : "message-help"}
               className={`w-full px-4 py-3 bg-white/80 border rounded-xl text-navy placeholder:text-navy/30 focus:outline-none focus:ring-2 focus:ring-[#9fe8dc]/50 transition-all resize-none ${errors.message ? 'border-[#e8879f]' : 'border-white/60 focus:border-[#9fe8dc]/60'}`}
               placeholder="お問い合わせ内容をご記入ください"
             />
+            <p id="message-help" className="mt-1.5 text-xs leading-relaxed text-navy/70">
+              メッセージには機密情報や個人情報を含めないようお願いします。
+            </p>
             {errors.message && <p id="message-error" className="mt-1.5 text-xs text-[#d6456b]">{errors.message}</p>}
           </div>
 

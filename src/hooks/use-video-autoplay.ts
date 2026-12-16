@@ -15,60 +15,60 @@ export function useVideoAutoplay() {
     const img = imageRef.current
     if (!vid) return
 
-    /** 画像として流しているか。一度切り替えたら動画には戻さない */
-    let asImage = false
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let visible = false
+    let disposed = false
+    let imageUnsupported = false
     let cancelImage: (() => void) | undefined
+    const shouldPlay = () => visible && !document.hidden && !motion.matches && !disposed
 
-    const toImage = () => {
-      if (!img || cancelImage) return
+    const stopImage = () => {
+      if (!img || !cancelImage) return
+      cancelImage()
+      cancelImage = undefined
+      img.hidden = true
+      img.removeAttribute("src")
+      vid.style.visibility = ""
+    }
+    const tryImage = () => {
+      if (!img || cancelImage || imageUnsupported || !shouldPlay()) return
       cancelImage = loadVideoAsImage(img, vid.currentSrc || vid.src, () => {
-        // 読み込みを待つあいだにクリックなどで動き出したなら、動画のままにする
-        if (!vid.paused) return
-        asImage = true
+        if (!shouldPlay() || !vid.paused) return
         img.hidden = false
-        vid.pause()
         vid.style.visibility = "hidden"
-      })
+      }, () => { imageUnsupported = true })
     }
-
-    const tryPlay = () => {
-      if (asImage) return
+    const sync = () => {
+      if (!shouldPlay()) {
+        vid.pause()
+        stopImage()
+        return
+      }
+      if (img?.hidden === false || !vid.paused) return
       vid.play().catch((error) => {
-        if (isAutoplayRefused(error)) toImage()
+        if (isAutoplayRefused(error)) tryImage()
       })
     }
 
-    // 再生できる状態になったら即再生
-    vid.addEventListener("canplay", tryPlay)
-    vid.addEventListener("loadeddata", tryPlay)
-    // 止まったら再開
-    vid.addEventListener("pause", tryPlay)
-
-    // 画面に入った時だけ再生（省電力 + 確実な再開）
-    const io = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) tryPlay() },
-      { threshold: 0.1 }
-    )
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
     io.observe(vid)
-
-    // バックグラウンドから復帰した時
-    const onVisibility = () => { if (!document.hidden) tryPlay() }
-    document.addEventListener("visibilitychange", onVisibility)
-
-    // 初回タッチでも再生（iOS Safari対策）
-    const onTouch = () => tryPlay()
-    document.addEventListener("touchstart", onTouch, { once: true })
-
-    tryPlay()
+    vid.addEventListener("pause", sync)
+    document.addEventListener("visibilitychange", sync)
+    document.addEventListener("pointerdown", sync)
+    motion.addEventListener("change", sync)
 
     return () => {
-      cancelImage?.()
-      vid.removeEventListener("canplay", tryPlay)
-      vid.removeEventListener("loadeddata", tryPlay)
-      vid.removeEventListener("pause", tryPlay)
+      disposed = true
       io.disconnect()
-      document.removeEventListener("visibilitychange", onVisibility)
-      document.removeEventListener("touchstart", onTouch)
+      vid.removeEventListener("pause", sync)
+      document.removeEventListener("visibilitychange", sync)
+      document.removeEventListener("pointerdown", sync)
+      motion.removeEventListener("change", sync)
+      vid.pause()
+      stopImage()
     }
   }, [])
 

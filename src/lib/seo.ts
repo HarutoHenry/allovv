@@ -11,7 +11,7 @@ export const PERSON_ID = `${SITE_URL}/about#person`
 // 事業の書き方は AGENTS.md に従う（単機能を主語にせず「業務を洗い出し、AIで置き換える」の枠で）
 export const siteTitle = "AI導入コンサル・AI仕組み化で業務改善 | Allovv"
 export const siteDescription =
-  "Allovvは、AI導入コンサルティングとAIクリエイティブ制作を手がけるAIカンパニーです。業務を洗い出し、AIで置き換えられるところから仕組み化して、業務改善・業務効率化につなげます。AI研修、ホームページ制作、起業支援にも対応しています。"
+  "Allovvは、企業のAI導入コンサルティングとAIクリエイティブ制作を手がけています。日々の業務を洗い出し、AIに任せる作業と人が確認する工程を決め、実装から現場での定着まで伴走します。社員向けAI研修の内容・料金、業務改善の具体例もご覧いただけます。"
 
 type PageMeta = {
   /** 検索結果に出る題名。末尾の「 | Allovv」は自動で付く */
@@ -22,8 +22,7 @@ type PageMeta = {
   path: string
   /** true なら題名に「 | Allovv」を付けない（トップ用） */
   absolute?: boolean
-  /** お知らせ記事のときだけ渡す（公開日は ISO 形式） */
-  article?: { publishedTime: string }
+  article?: { publishedTime?: string; modifiedTime?: string }
   images?: string[]
 }
 
@@ -48,7 +47,7 @@ export function pageMetadata({ title, description, path, absolute, article, imag
       url: path,
       title: fullTitle,
       description,
-      ...(article && { publishedTime: article.publishedTime }),
+      ...article,
       images,
     },
     twitter: {

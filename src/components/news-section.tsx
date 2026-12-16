@@ -8,7 +8,7 @@ export function NewsSection() {
   const { ref, isVisible } = useScrollAnimation()
 
   return (
-    <section id="news" className="py-28 md:py-36 bg-lavender-bg">
+    <section id="news" className="py-[clamp(7rem,10vw,9rem)] bg-lavender-bg">
       <div ref={ref} className="max-w-[900px] mx-auto px-5 text-center">
         {/* Section Label */}
         <p className={`font-display font-light text-xs tracking-[0.2em] uppercase text-accent-purple mb-6 transition-all duration-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>

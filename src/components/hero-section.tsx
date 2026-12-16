@@ -1,67 +1,58 @@
-"use client"
-
-import Link from "next/link"
+import { HeroIntro, MobileInitiativeWindows } from "@/components/hero-content"
+import Image from "next/image"
 import { HeroVideoGL } from "@/components/hero-video-gl"
+import { initiativeArticles } from "@/lib/initiative-articles"
+import styles from "./hero-section.module.css"
+import mobile from "./mobile-hero.module.css"
 
 export function HeroSection() {
   return (
-    <section className="relative min-h-[100dvh] flex items-center justify-center overflow-hidden">
-      {/* 流体動画 + WebGLカーソル効果 */}
-      <HeroVideoGL
-        src="/videos/hero-0907.mp4"
-        poster="/videos/hero-0907-poster.jpg"
-        mobileSrc="/videos/hero-0907-mobile.mp4"
-        mobilePoster="/videos/hero-0907-mobile-poster.jpg"
-      />
-
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-white/40 pointer-events-none" />
-
-      {/* Content */}
-      <div className="relative z-10 max-w-4xl mx-auto px-5 text-center pt-28 md:pt-40">
-        <div className="animate-fade-in-up mb-8">
-          <p className="font-display font-medium text-sm md:text-base tracking-[0.05em] text-navy/80 mb-1">
-            Give more. Allow more.
-          </p>
-          <p className="font-display font-light text-xs tracking-[0.2em] uppercase text-navy/40">
-            AI Company — Yokohama, Japan
-          </p>
+    <section className={styles.hero} aria-labelledby="hero-title">
+      <div className={mobile.introFilm} aria-hidden="true" />
+      <HeroIntro />
+      <a href="#mobile-initiatives" className={mobile.introLink}>取り組みを見る <span aria-hidden="true">↓</span></a>
+      <div className={styles.stage}>
+        <div className={styles.windows}>
+          <MobileInitiativeWindows />
+          {initiativeArticles.map((article) => (
+            <a key={article.id} href={article.path}
+              className={`${styles.lens} ${article.id === "real-estate-ai" ? `${styles.realEstate} ${styles.estatePrint}` : styles.industry}`}>
+              {article.id === "real-estate-ai" ? (
+                <Image
+                  className={styles.thumbnail}
+                  src="/images/initiatives/real-estate-neon.webp"
+                  width={1200}
+                  height={680}
+                  alt={`${article.title}。 ${article.subtitle.join("")}。 ${article.action} →`}
+                  loading="eager"
+                  unoptimized
+                />
+              ) : (
+                <Image
+                  className={styles.trainingThumbnail}
+                  src="/images/initiatives/training-fde-cobalt-window.webp"
+                  width={1350}
+                  height={960}
+                  alt="AI研修・FDE（AI仕組み化）の依頼・取り組みを見る"
+                  loading="eager"
+                  unoptimized
+                />
+              )}
+            </a>
+          ))}
         </div>
-
-        <h1
-          className="animate-fade-in-up-delay-1 text-navy font-bold leading-[1.25] mb-8"
-          style={{
-            fontSize: "clamp(1.75rem, 5.5vw, 4.5rem)",
-            letterSpacing: "-0.02em"
-          }}
-        >
-          AIで、日本の<br />
-          <span className="whitespace-nowrap"><span className="gradient-text">ビジネスインフラ</span>を変える。</span>
-        </h1>
-
-        <p className="animate-fade-in-up-delay-2 text-navy/70 text-sm md:text-lg leading-relaxed max-w-2xl mx-auto mb-10 px-2 md:px-0">
-          Allovvは、AI導入コンサルティングと<br className="md:hidden" />AIクリエイティブ制作を手がけるAI企業です。<br />
-          業務を洗い出し、現場で使えるAIの仕組みを作ります。
-        </p>
-
-        <div className="animate-fade-in-up-delay-3 flex flex-col sm:flex-row gap-4 justify-center mb-12 md:mb-16">
-          <Link
-            href="#business"
-            className="gradient-btn px-8 py-4 font-medium rounded-full transition-all inline-flex items-center justify-center gap-2 self-center"
-          >
-            事業内容を見る
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </Link>
+        <div className={styles.film} aria-hidden="true">
+          <HeroVideoGL
+            src="/videos/glass-transmission.mp4?v=4"
+            poster="/videos/glass-transmission-still.webp?v=4"
+            mobileSrc="/videos/glass-transmission-portrait.mp4?v=4"
+            mobilePoster="/videos/glass-transmission-portrait-still.webp?v=4"
+            alphaWebm={{ landscape: "/videos/glass-transmission.webm?v=4", portrait: "/videos/glass-transmission-portrait.webm?v=4" }}
+            interactive={false}
+          />
         </div>
       </div>
-
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce pointer-events-none lg:hidden 2xl:block">
-        <svg className="w-6 h-6 text-navy/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-        </svg>
-      </div>
+      <span className={styles.scrollMark} aria-hidden="true" />
     </section>
   )
 }

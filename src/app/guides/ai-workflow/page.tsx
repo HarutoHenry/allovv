@@ -1,11 +1,12 @@
 import Link from "next/link"
 import { GuideLayout } from "@/components/guides/guide-layout"
 import { pageMetadata } from "@/lib/seo"
+import { guideUpdatedAt } from "@/lib/guide-dates"
 
 const title = "AIで業務改善するには？業務の選び方と仕組み化の進め方"
 const description = "AI活用の入口は、日々の業務を洗い出すことです。入力資料・完成形・確認担当を整理し、1業務で試してから広げる進め方を、見積書作成の検討例とともに説明します。"
 const path = "/guides/ai-workflow"
-export const metadata = pageMetadata({ title, description, path })
+export const metadata = pageMetadata({ title, description, path, article: { modifiedTime: guideUpdatedAt[path] } })
 
 export default function AiWorkflowGuide() {
   return <GuideLayout title={title} description={description} path={path} sections={[

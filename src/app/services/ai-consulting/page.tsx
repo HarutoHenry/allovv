@@ -14,7 +14,7 @@ import { ORG_ID, SITE_URL, breadcrumbJsonLd, pageMetadata, yen } from "@/lib/seo
 export const metadata = pageMetadata({
   title: "AI導入コンサルティング（AI仕組み化）の進め方と料金",
   description:
-    "AllovvのAI導入コンサルティングは、業務の洗い出しから始めて、AIで置き換えられるところから実装します。業務設計→AI構築→標準化の進め方、AIに任せられる業務の例、情報の取り扱い、料金（1業務¥50,000〜・AI活用研修¥150,000〜、税別）をご案内します。",
+    "業務の洗い出しから、AIを使う仕組みの構築、テスト運用、担当者への引き継ぎまで支援します。業務効率化は1業務5万円から（税別）。相談前に支援範囲、見積もりの条件、導入後1ヶ月のサポートをご確認いただけます。",
   path: "/services/ai-consulting",
 })
 
@@ -219,7 +219,7 @@ const jsonLd = [
     name: "AI導入コンサルティング（AI仕組み化）",
     serviceType: "AI導入コンサルティング",
     description:
-      "業務を洗い出し、AIで置き換えられるところから実装します。業務設計→AI構築→標準化の順で進め、人が代わっても同じ品質で回る形にします。",
+      "現場の業務を洗い出し、AIが下書きや転記を担う工程と、担当者が確認する工程を設計します。仕組みの構築、テスト運用、操作レクチャー、導入後の定着まで支援します。",
     url: `${SITE_URL}/services/ai-consulting`,
     provider: { "@id": ORG_ID },
     areaServed: "JP",
@@ -285,7 +285,7 @@ export default function AiConsultingPage() {
                 className="svc-jp svc-enter md:col-span-5 text-white/75 text-[15px] md:text-[17px] leading-[1.9] text-pretty md:pb-3"
                 style={{ "--d": "380ms" } as React.CSSProperties}
               >
-                業務を洗い出し、AIで置き換えられるところから実装するAI導入コンサルティングです。人が代わっても同じ品質で回る形にします。
+                AllovvのAI導入支援は、普段の仕事を伺うところから始まります。AIに任せる下書きや転記と、人が確認する工程を決め、仕組みの構築から担当者への引き継ぎまで伴走します。
               </p>
             </div>
 

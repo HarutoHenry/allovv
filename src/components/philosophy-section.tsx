@@ -32,7 +32,6 @@ const lead: Lines = [
   ["世界をつくります。"],
 ]
 
-// 本文の句は 8 字まで。スマホでは3つを横に並べて列が細くなるので、句の途中で割れないように細かく切ってある（文は変えていない）
 const values: { no: string; title: string; text: Lines }[] = [
   {
     no: "01",
@@ -271,11 +270,10 @@ export function PhilosophySection() {
       <div aria-hidden className={s.media}>
         <video
           ref={videoRef}
-          autoPlay
           loop
           muted
           playsInline
-          preload="metadata"
+          preload="none"
           className="bg-video"
           src="/videos/philosophy-bg.mp4"
         />

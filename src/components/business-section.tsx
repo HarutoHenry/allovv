@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { SectionHeading } from "./section-heading"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { isAutoplayRefused } from "@/lib/video-as-image"
 
@@ -17,6 +18,7 @@ type Slide = {
   /** 和文は語中で折れるので、文節ごとに分けて折り返し位置を固定する */
   /** 1要素＝1行。「|」は 360px 未満の狭いスマホだけで折り返す位置 */
   statement: string[]
+  hideStatementOnPhone?: boolean
   price: string
   cta: string
   href: string
@@ -44,6 +46,7 @@ const slides: Slide[] = [
     note: { text: ["FDE"], gloss: "Forward Deployed Engineer" },
     // 2026-10-06 ユーザー指定の文に差し替え（旧「毎日の事務作業を、AIが下書きします。」）
     statement: ["現場で考え、", "現場で使える|AIの仕組みを作ります。"],
+    hideStatementOnPhone: true,
     price: "1業務 ¥50,000〜（税別・1ヶ月サポート付き）",
     cta: "業務ごとの料金を見る",
     href: "/services/ai-consulting",
@@ -85,7 +88,8 @@ const slides: Slide[] = [
     num: "03",
     label: "CREATIVE",
     title: ["AIクリエイティブ", "制作"],
-    statement: ["AIにより、", "クリエイティブの幅は広がってます。", "あなたの理想を", "映像にいたします。"],
+    statement: ["AIにより、", "クリエイティブの幅は広がってます。", "あなたの理想を映像にいたします。"],
+    hideStatementOnPhone: true,
     price: "お見積り（画像・動画・広告コピー）",
     cta: "制作の例を見る",
     href: "#creative",
@@ -99,35 +103,22 @@ const slides: Slide[] = [
   },
 ]
 
-/** 隣のカードを画面の中に残しておく幅。指で押せる最小寸法（Appleの44pt）に
-    少しだけ余裕を足した値。ここを削ると、カードは見えているのに押せない飾りになる */
-const PEEK = 50
-
-/** カードの寸法を画面幅から出す。参考サイトと同じく3枚で画面幅をちょうど埋める。
-   カテゴリが4つしかないので、4枚目が画面に入ると同じカテゴリが左右に二度出てしまう。
-   それを避ける条件が activeW/2 + pillW + gap*2 >= 画面幅/2 で、下の比率はそれを満たしている */
+/** 小さい画面でも隣のカードをタップできる幅を残す。 */
 function sizeFor(w: number) {
-  if (w >= 768) {
-    const activeW = w * 0.5
-    const activeH = Math.min(activeW / 1.44, 600)
-    return { activeW, activeH, pillW: w * 0.24, pillH: activeH * 0.9, gap: w * 0.01 }
+  if (w < 480) {
+    const gap = w * 0.022
+    const peek = Math.min(50, Math.max(44, (w - 232) / 2 - gap))
+    const activeW = Math.min(w * 0.82, w - 2 * (peek + gap))
+    const activeH = w < 360 ? activeW / 0.72 : Math.max(activeW / 0.9, 316)
+    return { activeW, activeH, pillW: w * 0.3, pillH: activeH * 0.9, gap }
   }
-  const gap = w * 0.022
-  /* 隣のカードが画面に見えている幅は (画面幅 - activeW) / 2 - gap で決まる。
-     真ん中を 0.82 のまま置くと、iPhone（390px）ではこれが 23px しか残らない。
-     指で押せる幅ではないので、スマホでは「押せるだけ残す」ほうを上限にして
-     真ん中を細める。左右に PEEK ぶん覗いていること自体が、横に続きがある合図にもなる。
-     ※ここを広げすぎると隣の隣（＝反対側と同じカテゴリ）が画面に入る。上の条件は
-       activeW を細くするほど余裕が出る向きなので、この式では崩れない */
-  const activeW = Math.min(w * 0.82, w - 2 * (PEEK + gap))
-  /* 高さは幅より少しだけ高くする。CREATIVE は見出し2行＋本文4行あり、
-     横長（activeW/1.2）だと角丸に最終行が切られていた（iPhone 390px で 15px 不足）。
-     360px 幅でも上下に余白が残るよう 0.9 にしている。
-     360px 未満は AI導入コンサルティングの本文が3行になる（「|」で折り返す）ので 0.72。
-     360px 以上は高さに下限を置く。AI導入コンサルティングは見出しが2行あり、幅から出した
-     高さのままだと 360〜390px 幅で本文の最終行の両端が角丸（縦35%）に掛かる */
-  const activeH = w < 360 ? activeW / 0.72 : Math.max(activeW / 0.9, 316)
-  return { activeW, activeH, pillW: w * 0.3, pillH: activeH * 0.9, gap }
+
+  // 480px時のほぼ縦長のカードから、画面の半分を使う横長のカードへ滑らかに移る。
+  const activeW = Math.max(w * 0.5, 360 + (w - 480) * 0.28)
+  const activeH = Math.max(activeW / 1.44, 400 - (w - 480) * 0.18)
+  const gap = Math.max(10.5, w * 0.01)
+  const pillW = Math.max(144, (w - activeW) / 2 - gap)
+  return { activeW, activeH, pillW, pillH: activeH * 0.9, gap }
 }
 
 /** カードの素材。<video autoPlay> に任せきりだと、たまに止まったまま静止画だけが残る。
@@ -144,7 +135,7 @@ function sizeFor(w: number) {
 function CardVideo({ slide, playing }: { slide: Slide; playing: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
   /** 動画を流す幅か。決まるまでは何も置かない（このセクションに着く頃には決まっている）。
-      境目はカードの寸法を切り替える sizeFor と同じ 768px */
+      横幅に余裕のある 768px 以上で動画を流す */
   const [motion, setMotion] = useState<boolean | null>(null)
   /** 動画が実際に流れ始めたか。それまでは下に敷いた静止画を見せ、動画は透明にしておく */
   const [live, setLive] = useState(false)
@@ -373,15 +364,8 @@ const RISE = `transition-[opacity,translate] duration-[1000ms] ${CURVE} ${REST}`
 /** ①カテゴリのカード。64px 下から立ち上げる。この距離を出すために
     カルーセル外枠の overflow-hidden を外してある（横の切り取りは section 側が持つ） */
 const DEAL = `transition-[opacity,translate] duration-[900ms] ${CURVE} ${REST}`
-/** 見出しは幕。濃さを変えずに、下に隠れていた文字が枠の中へ入ってくる。
-    薄い文字が宙に浮いて出るのと違って、輪郭が最初から最後まではっきりしている */
-const VEIL = `transition-[translate] duration-[1000ms] ${CURVE} motion-reduce:transition-none motion-reduce:translate-y-0`
 
 export function BusinessSection() {
-  /* 第2引数の true ＝ 画面から完全に外れたら戻す。上へスクロールして戻ってきた時に
-     もう一度、同じ順序で立ち上がる。ここだけの指定で、他のセクションは従来どおり
-     一度きり（既定は false） */
-  const { ref, isVisible } = useScrollAnimation(0.1, true)
   /* 見出し・カルーセル・操作列は縦に700px以上離れているので、それぞれ自分が画面に
      入った時に持ち上げる。導入文の ref を3つで共有すると、カルーセルはまだ画面の
      外にいるうちに動き終わってしまい、スクロールして辿り着いた時には出た後になる */
@@ -403,12 +387,14 @@ export function BusinessSection() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
   useEffect(() => {
-    // clientWidth はスクロールバーを除いた実際の描画幅
-    const apply = () => setSize(sizeFor(document.documentElement.clientWidth))
-    apply()
-    window.addEventListener("resize", apply)
-    return () => window.removeEventListener("resize", apply)
-  }, [])
+    const stage = stageRef.current
+    if (!stage) return
+    const observer = new ResizeObserver(([entry]) => {
+      setSize(sizeFor(entry.contentRect.width))
+    })
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [stageRef])
 
   useEffect(() => () => { timers.current.forEach(clearTimeout) }, [])
 
@@ -511,31 +497,17 @@ export function BusinessSection() {
         </div>
 
         {/* 導入 */}
-        <div ref={ref} className="relative z-10 max-w-[900px] mx-auto px-5 mb-8 md:mb-10">
-          {/* 枠で切り取っておいて、中身を自分の高さ分だけ下へ隠す（translate-y-full）。
-              入ってくるのは位置だけで、濃さは最初から1。文字の輪郭が途中でぼやけない */}
-          <div className="overflow-hidden mb-4">
-            <p className={`text-center font-display font-light text-xs tracking-[0.2em] uppercase text-[#5fb8ab] leading-[1.6] ${VEIL} ${isVisible ? 'translate-y-0' : 'translate-y-full'}`}>
-              BUSINESS
-            </p>
-          </div>
-          <div className="overflow-hidden">
-            <h2
-              className={`text-center text-navy font-bold text-2xl md:text-3xl leading-relaxed ${VEIL} ${isVisible ? 'translate-y-0' : 'translate-y-full'}`}
-              style={{ transitionDelay: "120ms" }}
-            >
-              Allovvは3つの領域で<br className="md:hidden" />
-              AIを社会に実装します。
-            </h2>
-          </div>
+        <div className="relative z-10 max-w-[900px] mx-auto px-5 mb-8 md:mb-10">
+          <SectionHeading label="BUSINESS">
+            Allovvは3つの領域で<br className="md:hidden" />AIを社会に実装します。
+          </SectionHeading>
         </div>
 
         <div
           ref={stageRef}
           /* この外枠は動かさない。登場は中のカード1枚ずつが受け持つ（DEAL）。
-             overflow-hidden も付けない。付けるとカードが立ち上がる途中で下端を
-             切られる。横にはみ出す分は section 側の overflow-hidden が切っている */
-          className="relative z-10 w-full"
+             待機中のカードは横方向だけ隠し、立ち上がる途中の下端は見せる。 */
+          className="relative z-10 mx-auto w-full max-w-[1728px] overflow-x-clip"
           style={{ height: size.activeH + 16 }}
           onTouchStart={(e) => { touchX.current = e.touches[0].clientX; swiped.current = false }}
           onTouchEnd={(e) => {
@@ -627,7 +599,7 @@ export function BusinessSection() {
                   />
 
                   <div
-                    className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center ${MOVE_TEXT} ${isActive ? 'px-6 md:px-12 lg:px-20 select-text' : 'px-5 lg:px-8'}`}
+                    className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center ${MOVE_TEXT} ${isActive ? 'px-6 sm:px-[clamp(1.5rem,5vw,5rem)] select-text' : 'px-5 sm:px-2 lg:px-8'}`}
                     style={{ width: isActive ? size.activeW : size.pillW }}
                   >
                     {/* 文字も箱と同じ速さで大きくなる。クラスを入れ替えるだけだと文字サイズが
@@ -636,16 +608,16 @@ export function BusinessSection() {
                     <span className={`font-display text-[11px] tracking-[0.22em] ${MOVE_TYPE} ${isActive ? 'text-[#0b6b4f]' : 'text-navy/45'}`}>
                       {slide.num}
                     </span>
-                    <span className={`mt-3 font-display tracking-[0.28em] ${MOVE_TYPE} ${isActive ? 'text-[11px] md:text-xs text-navy/45' : 'text-[9px] md:text-[10px] text-navy/35'}`}>
+                    <span className={`mt-3 font-display tracking-[0.28em] ${MOVE_TYPE} ${isActive ? 'text-[11px] sm:text-xs text-navy/45' : 'text-[9px] sm:text-[10px] text-navy/35'}`}>
                       {slide.label}
                     </span>
                     {/* 折り返しはブラウザ任せにしない。「AIクリエイティブ制作」を
                         スマホ幅に流し込むと「AIクリエイティ／ブ制作」のように語中で切れる。
                         意味の切れ目で1要素ずつ置いて、スマホは1行ずつ・PCは横に並べて1行。
                         1要素だけの title（ホームページ制作）はそのまま1行。
-                        PCで1行に収まらない幅（768〜1000px前後）でも語中では折らず、
+                        PCで1行に収まらない幅（小型タブレットの横幅など）でも語中では折らず、
                         要素の切れ目で2行にする（inline-block）。開いたカードの見出しは
-                        768px でも1行に収まるよう、文字を画面幅に合わせて少し縮め、左右の余白も詰める。
+                        小型タブレットでも1行に収まるよう、文字を画面幅に合わせて少し縮め、左右の余白も詰める。
                         「コンサルティング」は 21px だと 360px 未満の幅に入りきらないので 18px に下げる */}
                     {/* スマホでは、横で待っているカードに和文を載せない。小さい丸の中で
                         13px の日本語は読めるほどの大きさが無く、読めない文字が3枚ぶん
@@ -653,28 +625,28 @@ export function BusinessSection() {
                         だけを示す標識になり、開いた1枚に和文が集まる。
                         出るのは箱が広がりきってから（delay）。広がりながら文字も出ると
                         2つの動きが重なって、どちらも読み取れない。
-                        PCは畳まない（md: で元に戻す）。横幅に余裕があり、待機中の
+                        PCは畳まない（sm: で元に戻す）。横幅に余裕があり、待機中の
                         カードも十分な大きさで和文が読めるため */}
                     <span
                       className={`block overflow-hidden text-navy font-bold leading-[1.5] tracking-[0.06em] ${MOVE_TITLE} ${isActive
-                        ? 'text-[18px] min-[360px]:text-[21px] md:text-[clamp(22px,2.8vw,30px)] opacity-100 max-h-[140px] mt-3 scale-100 delay-[380ms] md:delay-0'
-                        : 'text-[13px] md:text-[15px] opacity-0 max-h-0 mt-0 scale-[0.7] md:scale-100 delay-0 md:opacity-100 md:max-h-[140px] md:mt-3'}`}
+                        ? 'text-[18px] min-[360px]:text-[21px] sm:text-[clamp(22px,2.8vw,30px)] opacity-100 max-h-[140px] mt-3 scale-100 delay-[380ms] sm:delay-0'
+                        : 'text-[13px] sm:text-[clamp(0.75rem,1.75vw,0.9375rem)] opacity-0 max-h-0 mt-0 scale-[0.7] sm:scale-100 delay-0 sm:opacity-100 sm:max-h-[140px] sm:mt-3'}`}
                     >
                       {slide.title.map((part) => (
-                        <span key={part} className="block md:inline-block">{part}</span>
+                        <span key={part} className="block sm:inline-block">{part}</span>
                       ))}
                     </span>
                     {/* 見出しに添える一行。和文の下に英語の正式名を小さく置く。
                         本文と同じく開いたカードにだけ出し、見出しと本文の間の順で出てくる */}
                     {slide.note && (
                       <span
-                        className={`flex flex-col items-center overflow-hidden ${MOVE_BODY} ${isActive ? 'scale-100 delay-[440ms] md:delay-0' : 'scale-[0.82] md:scale-100 delay-0'}`}
+                        className={`flex flex-col items-center overflow-hidden ${MOVE_BODY} ${isActive ? 'scale-100 delay-[440ms] sm:delay-0' : 'scale-[0.82] sm:scale-100 delay-0'}`}
                         style={isActive
                           ? { opacity: 1, maxHeight: 80, marginTop: 6 }
                           : { opacity: 0, maxHeight: 0, marginTop: 0 }}
                         aria-hidden={!isActive}
                       >
-                        <span className="text-navy/70 text-[13px] md:text-[15px] font-medium tracking-[0.08em]">
+                        <span className="text-navy/70 text-[13px] sm:text-[15px] font-medium tracking-[0.08em]">
                           {slide.note.text.map((part, i) => (
                             <Fragment key={part}>
                               {/* 360px 未満は1行に入りきらないので、斜線を消して語ごとに2行に分ける */}
@@ -683,7 +655,7 @@ export function BusinessSection() {
                             </Fragment>
                           ))}
                         </span>
-                        <span lang="en" className="mt-1 font-display text-navy/45 text-[10px] md:text-[11px] tracking-[0.18em] whitespace-nowrap">{slide.note.gloss}</span>
+                        <span lang="en" className="mt-1 font-display text-navy/45 text-[10px] sm:text-[11px] tracking-[0.18em] whitespace-nowrap">{slide.note.gloss}</span>
                       </span>
                     )}
                     {/* 待機中も同じ要素を残しておき、高さと濃さだけ動かす。
@@ -691,7 +663,7 @@ export function BusinessSection() {
                     <span
                       /* 本文も見出しと同じで、スマホでは箱が広がりきってから出す。
                          見出しより少し遅らせて、番号→見出し→本文の順に目が動くようにする */
-                      className={`block overflow-hidden text-navy/65 text-[13px] min-[380px]:text-[14px] md:text-[16px] leading-[1.9] tracking-[0.04em] ${MOVE_BODY} ${isActive ? 'scale-100 delay-[500ms] md:delay-0' : 'scale-[0.82] md:scale-100 delay-0'}`}
+                      className={`block ${slide.hideStatementOnPhone ? 'phone:hidden' : ''} overflow-hidden text-navy/65 text-[12px] min-[360px]:text-[13px] min-[380px]:text-[14px] sm:text-[clamp(0.9375rem,1.4vw,1.125rem)] leading-[1.9] min-[360px]:tracking-[0.04em] ${MOVE_BODY} ${isActive ? 'scale-100 delay-[500ms] sm:delay-0' : 'scale-[0.82] sm:scale-100 delay-0'}`}
                       style={isActive
                         ? { opacity: 1, maxHeight: 240, marginTop: 16 }
                         : { opacity: 0, maxHeight: 0, marginTop: 0 }}

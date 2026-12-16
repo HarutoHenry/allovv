@@ -4,7 +4,7 @@ import { Footer } from "@/components/footer"
 import { JsonLd } from "@/components/json-ld"
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo"
 
-export const metadata = pageMetadata({ title: "AI導入・業務改善ガイド｜活用の進め方と支援の選び方", description: "AIで改善する業務の選び方、仕組み化の進め方、SI（Super Intelligence）の意味とFDE・DX・AXの違いを整理。自社のAI活用を考える担当者に、相談前の確認事項とAllovvの支援内容をご案内します。", path: "/guides" })
+export const metadata = pageMetadata({ title: "AI導入・業務改善ガイド｜活用の進め方と支援の選び方", description: "AIで改善する業務の選び方や、FDE・DX・AX・SIの違いを解説。不動産業務では、重説の下書きと物件ポータル入力を例に、AIに任せる作業と人が確認する工程を紹介します。", path: "/guides" })
 
 export default function GuidesPage() {
   return <>
@@ -19,6 +19,8 @@ export default function GuidesPage() {
           {[
             { href: "/guides/ai-workflow", label: "01 / 業務から考える", title: "AIで業務改善するには？", text: "業務の洗い出し、AIに任せる範囲、効果の測り方。見積書の作成を例に、仕組み化までの判断を整理します。" },
             { href: "/guides/fde-dx-ax-si", label: "02 / 支援を選ぶ", title: "SIとは？AIの新しい呼称", text: "AIからSIへの呼称変更の意味と範囲を解説。FDE・DX・AXとの違いも整理し、支援の内容を確認します。" },
+            { href: "/guides/real-estate-ai", label: "03 / 不動産の業務", title: "不動産の業務、何から仕組み化する？", text: "現場で仕事の流れを伺い、AIに任せる作業を一緒に選びます。重説の下書きや物件登録を例に紹介します。" },
+            { href: "/guides/ai-training-fde", label: "04 / チームでのAI活用", title: "法人向けAI研修とFDEによる業務の仕組み化", text: "社員が自社の書類で学ぶ研修と、転記や下書きをAIに任せる仕組みづくり。仕事の具体例と支援の流れを紹介します。" },
           ].map(item => <Link key={item.href} href={item.href} className="block rounded-2xl bg-white border border-[#1a2e35]/10 p-7 md:p-10 hover:border-[#529e8e] transition-colors">
             <p className="text-xs tracking-wider text-[#42665e]">{item.label}</p>
             <h2 className="mt-8 text-2xl font-bold leading-relaxed">{item.title}</h2>

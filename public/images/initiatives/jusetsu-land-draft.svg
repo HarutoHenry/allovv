@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="422" viewBox="0 0 640 422" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">土地売買の重要事項説明書　下書き例（抜粋）</title>
+  <desc id="desc">宅地建物取引業者と宅地建物取引士、不動産の表示、登記記録の欄。架空の土地の登記簿面積120.00㎡を転記し、実測面積は未記入で要確認。権利部の内容は原資料との照合待ち。</desc>
+  <rect x=".5" y=".5" width="639" height="421" fill="#fffefb" stroke="#bdc4c3"/>
+  <g fill="#293638" font-family="'Hiragino Mincho ProN','Yu Mincho',serif">
+    <text x="28" y="25" font-size="12">土地売買　／　下書き例（抜粋）</text>
+    <text x="612" y="25" text-anchor="end" font-size="12">年　　　月　　　日</text>
+    <text x="320" y="62" text-anchor="middle" font-size="29" font-weight="600" letter-spacing="4">重要事項説明書</text>
+    <path d="M202 70h236" fill="none" stroke="#4b5554" stroke-width="1.1"/>
+    <g font-size="14" font-weight="600">
+      <text x="29" y="97">宅地建物取引業者</text>
+      <text x="333" y="97">説明をする宅地建物取引士</text>
+    </g>
+    <path d="M27 105h97v49H27z M328 105h78v49h-78z" fill="#f0f0eb"/>
+    <g stroke="#657271" fill="none">
+      <path d="M27 105h281v49H27z M328 105h285v49H328z"/>
+      <path d="M27 129h281 M124 105v49 M328 129h285 M406 105v49" stroke-width=".8"/>
+    </g>
+    <g font-size="12">
+      <text x="35" y="122">商号又は名称</text><text x="35" y="146">免許証番号</text>
+      <text x="337" y="122">氏名</text><text x="337" y="146">登録番号</text>
+    </g>
+    <g font-size="16" font-weight="600">
+      <text x="27" y="184">１　不動産の表示</text>
+      <text x="27" y="312">２　登記記録に記載された権利</text>
+    </g>
+    <path d="M27 194h33v88H27z M60 194h76v88H60z M353 194h91v88h-91z" fill="#f0f0eb"/>
+    <rect x="530" y="253" width="82" height="28" fill="#f7f0db"/>
+    <path d="M27 194h586v88H27z M60 194v88 M136 194v88 M353 194v88 M444 194v88 M60 223h553 M60 252h553" stroke="#5f6a68" fill="none"/>
+    <g font-size="13">
+      <text x="43" y="233" text-anchor="middle">土</text><text x="43" y="252" text-anchor="middle">地</text>
+      <text x="70" y="214">所在地</text><text x="363" y="214">地番</text>
+      <text x="70" y="243">地目</text><text x="363" y="243">登記簿面積</text>
+      <text x="70" y="272">持分</text><text x="363" y="272">実測面積</text>
+      <text x="147" y="214">○○市○○町</text><text x="456" y="214">○番○</text>
+      <text x="456" y="243" font-size="15">120.00 ㎡</text>
+      <text x="571" y="272" text-anchor="middle" fill="#7a6132">要確認</text>
+    </g>
+    <path d="M27 323h586v23H27z" fill="#f0f0eb"/>
+    <path d="M27 323h586v52H27z M27 346h586 M320 323v52" fill="none" stroke="#657271"/>
+    <g font-size="13" text-anchor="middle">
+      <text x="174" y="339">所有権に関する事項（甲区）</text>
+      <text x="466" y="339">所有権以外の権利（乙区）</text>
+    </g>
+    <text x="28" y="402" font-size="12">参照資料　　登記事項証明書・販売図面</text>
+  </g>
+</svg>

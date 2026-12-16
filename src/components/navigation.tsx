@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { LiquidNavItem } from "@/components/liquid-nav-item"
 import { SCROLL_TARGET_KEY, animateScrollTo } from "@/components/hash-scroll"
 
-export function Navigation() {
+export function Navigation({ dark = false }: { dark?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()
@@ -16,7 +16,7 @@ export function Navigation() {
   const isTop = pathname === "/"
   // サービスの各ページは背景が暗い。白いすりガラスや紺のアイコンだと浮く・見えないので暗い配色にする
   // （代表プロフィール /about は 2026-10-01 に明るい面へ作り直したので、トップと同じ配色）
-  const isDark = pathname.startsWith("/services/")
+  const isDark = dark || pathname.startsWith("/services/")
 
   useEffect(() => {
     const handleScroll = () => {
@@ -95,7 +95,7 @@ export function Navigation() {
         <span aria-hidden className="lg:hidden w-10 shrink-0" />
 
         {/* Logo — 左1/3 */}
-        <div className="flex-1 flex items-center justify-center lg:justify-start lg:pl-[24px] xl:pl-[73px] 2xl:pl-[55px]">
+        <div className="flex-1 flex items-center justify-center lg:justify-start lg:pl-[clamp(0px,50vw_-_512px,24px)] xl:pl-[73px] 2xl:pl-[55px]">
           <Link
             href="/"
             aria-label="Allovv トップページへ"

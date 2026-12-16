@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { useVideoAutoplay } from "@/hooks/use-video-autoplay"
 import { isAutoplayRefused, loadVideoAsImage } from "@/lib/video-as-image"
@@ -57,6 +57,7 @@ export function CreativeSection() {
   // 未判定（SSR・初回描画）は false ＝ タッチ向けの横スワイプ版で出す。
   const [pinned, setPinned] = useState(false)
   const [active, setActive] = useState(0)
+  const [failedWork, setFailedWork] = useState<number | null>(null)
 
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)")
@@ -149,8 +150,7 @@ export function CreativeSection() {
   // 合わせ直すきっかけ: スクロール・タブ復帰・読み込み完了・勝手に止まった時・読み込み失敗。
   useEffect(() => {
     const videos = videoRefs.current.filter(Boolean) as HTMLVideoElement[]
-    const section = sectionRef.current
-    if (videos.length === 0 || !section) return
+    if (videos.length === 0) return
 
     /** 再生させたい動画。出入りの境目でパタつかないよう、入り 0.4 / 抜け 0.2 とずらす */
     const wanted = new Set<HTMLVideoElement>()
@@ -192,10 +192,6 @@ export function CreativeSection() {
       const viewport = viewportRef.current
       if (!viewport) return
       const box = viewport.getBoundingClientRect()
-      const area = section.getBoundingClientRect()
-      const margin = window.innerHeight * 0.1
-      // セクションごと画面の外なら全部止める（見えない動画を回さない）
-      const near = area.bottom > -margin && area.top < window.innerHeight + margin
 
       for (const video of videos) {
         if (imageOf(video)?.hidden === false) continue
@@ -205,7 +201,7 @@ export function CreativeSection() {
         const seen = rect.width > 0 ? overlap / rect.width : 0
         const enough = wanted.has(video) ? seen > 0.2 : seen > 0.4
 
-        if (near && !document.hidden && enough) {
+        if (rect.bottom > 0 && rect.top < window.innerHeight && !document.hidden && enough) {
           wanted.add(video)
           if (video.paused) {
             video.play().catch((error) => {
@@ -218,6 +214,16 @@ export function CreativeSection() {
         }
       }
     }
+    // スクロールで近づいた作品だけ先読みする。ポスターは最初から表示する。
+    const preload = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const video = entry.target as HTMLVideoElement
+        video.preload = "auto"
+        preload.unobserve(video)
+      }
+    }, { rootMargin: "300px 0px" })
+    videos.forEach((video) => preload.observe(video))
     syncPlaybackRef.current = sync
 
     const later = (wait: number, run: () => void) => {
@@ -276,6 +282,7 @@ export function CreativeSection() {
     sync()
 
     return () => {
+      preload.disconnect()
       syncPlaybackRef.current = () => {}
       imageLoads.forEach((cancel) => cancel())
       for (const video of videos) {
@@ -305,6 +312,24 @@ export function CreativeSection() {
     syncPlaybackRef.current()
   }, [pinned])
 
+  function playWork(event: MouseEvent<HTMLAnchorElement>, index: number) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const video = videoRefs.current[index]
+    if (!video) return
+    event.preventDefault()
+    video.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" })
+
+    // iOS can require play() in the tap itself, before a scroll event or React effect.
+    const image = imageRefs.current[index]
+    if (image) image.hidden = true
+    video.style.visibility = ""
+    if (video.error) video.load()
+    setFailedWork(null)
+    void video.play().catch((error: Error) => {
+      if (error.name !== "AbortError") setFailedWork(index)
+    })
+  }
+
   return (
     <section ref={sectionRef} id="creative" className="relative bg-soft-bg">
       {/* ── 背景動画 ──
@@ -317,11 +342,10 @@ export function CreativeSection() {
             className="bg-video w-full h-full object-cover"
             src="/videos/creative-bg.mp4"
             poster="/videos/creative-bg-poster.jpg"
-            autoPlay
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="none"
           />
           {/* 自動再生を断られた時（低電力モードの Safari）だけ、同じ mp4 をここで画像として流す */}
           <img
@@ -384,22 +408,20 @@ export function CreativeSection() {
               {works.map((work, index) => (
                 <figure
                   key={work.no}
-                  className="snap-center shrink-0 w-[86vw] max-w-[980px] lg:w-auto"
+                  className="snap-center shrink-0 w-[86vw] max-w-[980px] lg:w-[min(86vw,117.333svh)]"
                 >
-                  {/* preload: none だと再生の合図が来てから読み始めるので出だしを落としやすい。
-                      1枚目だけ auto にして、セクションに着いた時点で待たせずに動かす */}
                   <div className="relative overflow-hidden rounded-[var(--radius-lg)] bg-navy-dark shadow-[0_24px_60px_-32px_rgba(26,46,53,0.55)]">
                     <video
                       ref={(el) => {
                         videoRefs.current[index] = el
                       }}
-                      className="block aspect-video w-full lg:w-auto lg:h-[min(66svh,640px)] object-cover"
+                      className="block aspect-video w-full h-auto object-cover phone:scroll-mt-20"
                       src={work.src}
                       poster={work.poster}
                       muted
                       loop
                       playsInline
-                      preload={index === 0 ? "auto" : "metadata"}
+                      preload="none"
                       aria-label={`${work.en}の制作事例`}
                     />
                     <img
@@ -432,7 +454,7 @@ export function CreativeSection() {
           </div>
 
           {/* 進行インジケーター */}
-          <div className="flex items-center justify-center gap-2 mt-8 px-5" aria-hidden="true">
+          <div className="flex phone:hidden items-center justify-center gap-2 mt-8 px-5" aria-hidden="true">
             {works.map((work, index) => (
               <span
                 key={work.no}
@@ -444,6 +466,25 @@ export function CreativeSection() {
               />
             ))}
           </div>
+          <nav aria-label="制作映像を選んで再生" className="hidden phone:flex flex-wrap justify-center gap-1 mt-5 px-3">
+            {works.map((work, index) => (
+              <a
+                key={work.no}
+                href={work.src}
+                aria-label={`${work.no} ${work.en}を再生`}
+                aria-current={active === index ? "true" : undefined}
+                onClick={event => playWork(event, index)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-navy aria-current:bg-navy aria-current:text-white focus-visible:outline-2"
+              >
+                <span className="font-display tabular-nums">{work.no}</span> {work.en}
+              </a>
+            ))}
+          </nav>
+          {failedWork === active && (
+            <p className="hidden phone:block mt-2 text-center text-sm">
+              <a className="underline underline-offset-4" href={works[active].src}>{works[active].en}の動画ファイルを開く</a>
+            </p>
+          )}
         </div>
       </div>
 

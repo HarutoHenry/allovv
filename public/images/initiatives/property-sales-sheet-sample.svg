@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" lang="ja" role="img" aria-labelledby="title desc">
+  <title id="title">中古マンションの販売図面（架空の物件の見本）</title>
+  <desc id="desc">サンプルコート502号室。価格2,980万円、専有面積62.40平方メートルの2LDK。左側に居室・水回り・南向きバルコニーの間取り図、右側に所在地・交通・面積などの物件概要を掲載しています。</desc>
+  <style>
+    text{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;fill:#233643}
+    .bold{font-weight:700}.white{fill:white}.muted{fill:#546876}.caption{font-size:14px}
+    .rooms{font-size:13px;text-anchor:middle}.rooms .small{font-size:10px}.wall{fill:none;stroke:#344451;stroke-width:3.4;stroke-linecap:square;stroke-linejoin:miter}
+    .fine{fill:none;stroke:#64737c;stroke-width:1.2}.furniture{fill:#fffdf8;stroke:#9e998c;stroke-width:1.2}
+  </style>
+  <path fill="#fff" d="M0 0h960v680H0z"/>
+  <path fill="#223e50" d="M0 0h960v34H0z"/>
+  <text x="24" y="23" font-size="15" class="white bold" letter-spacing="2">売買物件資料　／　中古マンション</text>
+  <text x="936" y="22" text-anchor="end" class="white caption">架空物件の記載見本</text>
+  <text x="23" y="91" font-size="40" class="bold">サンプルコート<tspan dx="13" font-size="28">502号室</tspan></text>
+  <text x="26" y="119" font-size="16">見本線「みどり町」駅 徒歩6分　｜　5階部分・南向き</text>
+  <path d="M653 50V117" stroke="#c6ccd0"/>
+  <text x="681" y="75" font-size="16" class="bold muted">販売価格</text>
+  <text x="930" y="114" font-size="45" text-anchor="end" class="bold">2,980<tspan dx="6" font-size="20">万円</tspan></text>
+  <path d="M24 137H936" stroke="#223e50" stroke-width="3"/>
+  <path fill="#e9eef0" d="M24 153h510v34H24zM554 153h382v34H554z"/>
+  <text x="37" y="176" font-size="17" class="bold">間取り図</text>
+  <text x="516" y="176" text-anchor="end" font-size="16" class="bold">2LDK</text>
+  <text x="568" y="176" font-size="17" class="bold">物件概要</text>
+
+  <!-- Upper entrance, two bedrooms, water fixtures and a south-facing balcony. -->
+  <g transform="translate(48 212) scale(1.05)">
+    <path d="M22 6H407V302H22z" fill="#faf5e8"/>
+    <path d="M22 6H168V135H22zM252 6H407V143H252z" fill="#f1ead8"/>
+    <path d="M22 135H168V209H22zM211 89H252V141H211z" fill="#e4eff2"/>
+    <path d="M168 6H252V42H168z" fill="#e9e7e3"/>
+    <path d="M22 302H407V333H22z" fill="#f0f1ec" stroke="#7f887e" stroke-width="1.5"/>
+    <path class="fine" d="M22 328H407M29 302v26m369-26v26"/>
+    <!-- Beds, closets and kitchen fittings. -->
+    <g class="furniture">
+      <rect x="33" y="17" width="51" height="76" rx="2"/><rect x="37" y="21" width="43" height="14" rx="3"/>
+      <path d="M33 40h51M37 43v44"/>
+      <rect x="339" y="16" width="54" height="73" rx="2"/><rect x="343" y="20" width="46" height="14" rx="3"/><path d="M339 39h54"/>
+      <path d="M23 108h53v26H23zM332 114h74v28h-74z"/>
+      <path d="m25 109 24 22 25-22m260 8 34 22 35-22" fill="none"/>
+    </g>
+    <g fill="#fff" stroke="#8ca2a9" stroke-width="1.1">
+      <rect x="27" y="142" width="34" height="60" rx="3"/><rect x="31" y="147" width="26" height="50" rx="9"/>
+      <rect x="101" y="178" width="24" height="26"/><circle cx="113" cy="191" r="8"/>
+      <rect x="134" y="178" width="29" height="26"/><ellipse cx="149" cy="190" rx="10" ry="6"/>
+      <rect x="225" y="94" width="17" height="7" rx="1"/><ellipse cx="233.5" cy="108" rx="7" ry="11"/>
+    </g>
+    <g fill="#eff1e8" stroke="#8c968e" stroke-width="1">
+      <path d="M283 144h123v28H283z"/><rect x="292" y="149" width="33" height="17" rx="3"/>
+      <rect x="365" y="148" width="33" height="20"/><circle cx="373" cy="156" r="3"/><circle cx="383" cy="161" r="4"/><circle cx="391" cy="154" r="3"/>
+    </g>
+    <g class="furniture">
+      <rect x="310" y="204" width="51" height="32" rx="4"/><path d="M317 201v-4h11v4m17 0v-4h11v4m-39 38v4h11v-4m17 0v4h11v-4"/>
+      <rect x="38" y="226" width="25" height="62" rx="3"/><path d="M45 227v60m0-31h18"/><rect x="79" y="244" width="21" height="29" rx="5"/>
+    </g>
+    <!-- Breaks in walls are doors or window assemblies. -->
+    <path class="wall" d="M22 6h22m58 0h83m34 0h81m64 0h43v296h-34m-109 0h-66m-114 0H22V6M168 6v59m0 29v42H22M96 135v19m0 22v33M22 209h146v-37m0-26v-10M252 6v44m0 29v64h155M211 89h41m-41 0v14m0 25v14h41"/>
+    <g class="fine">
+      <path d="M185 6v34a34 34 0 0 0 34-34M168 65h-29a29 29 0 0 0 29 29M252 50h29a29 29 0 0 1-29 29M168 146h-26a26 26 0 0 0 26 26M96 154H74a22 22 0 0 0 22 22M211 103h25a25 25 0 0 1-25 25"/>
+      <path d="M44 4h58v4H44zM300 4h64v4h-64zM84 299h114v6H84zM264 299h109v6H264zM84 302h114m-57-3v6m123-3h109m-54-3v6"/>
+    </g>
+    <g class="rooms">
+      <text x="117" y="57">洋室<tspan x="117" dy="17">約6.0帖</tspan></text>
+      <text x="302" y="58">洋室<tspan x="302" dy="17">約5.0帖</tspan></text>
+      <text x="201" y="62" class="small">玄関</text><text x="50" y="126" class="small">収納</text><text x="369" y="133" class="small">収納</text>
+      <text x="76" y="189" class="small">浴室</text><text x="128" y="164" class="small">洗面室</text><text x="232" y="133" class="small">トイレ</text>
+      <text x="220" y="246" font-size="20" class="bold">LDK</text><text x="220" y="266">約14.0帖</text>
+      <text x="215" y="321" class="small">バルコニー</text>
+    </g>
+  </g>
+  <g transform="translate(495 220)" stroke="#42596a" fill="none"><path d="M0 25V0m0 0-5 12L0 9l5 3z"/><text y="-5" text-anchor="middle" stroke="none" font-size="13">N</text></g>
+  <text x="38" y="594" font-size="13" class="muted">専有面積 62.40㎡　／　バルコニー面積 9.60㎡</text>
+
+  <g transform="translate(554 196)" font-size="16">
+    <path fill="#f0f3f3" d="M0 0h112v399H0z"/>
+    <path fill="none" stroke="#b4bfc4" d="M0 0h382v399H0zM112 0v399M0 40h382M0 80h382M0 120h382M0 160h382M0 200h382M0 240h382M0 280h382M0 320h382M0 360h382"/>
+    <g class="bold" font-size="15">
+      <text x="12" y="26">所在地</text><text x="12" y="66">交通</text><text x="12" y="106">専有面積</text><text x="12" y="146">間取り</text><text x="12" y="186">構造・階数</text><text x="12" y="226">所在階</text><text x="12" y="266">築年月</text><text x="12" y="306">管理費</text><text x="12" y="346">修繕積立金</text><text x="12" y="386">現況・引渡</text>
+    </g>
+    <text x="126" y="26">見本市みどり町二丁目（架空）</text><text x="126" y="66">見本線「みどり町」駅 徒歩6分</text><text x="126" y="106">62.40㎡（壁芯）</text><text x="126" y="146">2LDK</text><text x="126" y="186">鉄筋コンクリート造 7階建</text><text x="126" y="226">5階部分</text><text x="126" y="266">2012年3月</text><text x="126" y="306">月額 12,000円</text><text x="126" y="346">月額 9,400円</text><text x="126" y="386">空室 ／ 相談</text>
+  </g>
+  <path d="M24 611H936" stroke="#223e50" stroke-width="2"/>
+  <text x="24" y="644" font-size="18" class="bold">販売図面 <tspan dx="9" font-size="14" class="muted">記載見本</tspan></text>
+  <text x="236" y="643" font-size="14" class="muted">物件名・所在地・価格などはすべて架空です。</text>
+  <text x="936" y="643" text-anchor="end" font-size="14" class="muted">資料番号　SAMPLE-502</text>
+</svg>

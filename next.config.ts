@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/cases", destination: "/services/ai-consulting", permanent: true }]
   },
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       { protocol: "https", hostname: "assets.st-note.com" },
       { protocol: "https", hostname: "d2l930y2yx77uc.cloudfront.net" },

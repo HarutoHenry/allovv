@@ -1,11 +1,12 @@
 import Link from "next/link"
 import { GuideLayout } from "@/components/guides/guide-layout"
 import { pageMetadata } from "@/lib/seo"
+import { guideUpdatedAt } from "@/lib/guide-dates"
 
 const title = "SIとは？AIの新しい呼称とFDE・DX・AXの違い"
 const description = "SIはSuper Intelligence（超知能）。米国行政府でAIの呼称をSIへ変更する動きと、その適用範囲を解説します。DX・AX・FDEとの違いも整理し、企業のAI活用で確認する支援範囲をご案内します。"
 const path = "/guides/fde-dx-ax-si"
-export const metadata = pageMetadata({ title, description, path })
+export const metadata = pageMetadata({ title, description, path, article: { modifiedTime: guideUpdatedAt[path] } })
 
 export default function TermsGuide() {
   return <GuideLayout title={title} description={description} path={path} sections={[

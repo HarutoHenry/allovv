@@ -1,0 +1,179 @@
+.introFilm, .introLink, .track { display: none; }
+
+@media (max-width: 639px), (max-width: 959px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .introFilm, .track {
+    --liquid-still: url("/videos/hero-0907-mobile-poster.jpg");
+    --liquid-image: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .introFilm, .track {
+      --liquid-image: image-set(url("/videos/mobile-liquid.avif") type("image/avif"), var(--liquid-still) type("image/jpeg"));
+    }
+  }
+  .introFilm {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(180deg, #f8faf9, #f8faf921 14%, transparent 65%, #f8f9f850 83%, #f8f9f8),
+      radial-gradient(ellipse at 46% 44%, #effaf6df, #f1f8f4a0 32%, #f3f9f437 68%),
+      var(--liquid-image), var(--liquid-still);
+    background-position: center;
+    background-size: cover;
+  }
+  .introLink {
+    position: absolute;
+    z-index: 4;
+    bottom: max(7svh, env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: .8em;
+    padding: .75em 1.65em;
+    min-height: 44px;
+    border-radius: 2rem;
+    background: linear-gradient(105deg, #d5f7ed, #f5e6f0);
+    color: #253f46;
+    font-size: .875rem;
+    font-weight: 700;
+  }
+
+  /* Keep native document scrolling as the containing scrollport for the sticky scene. */
+  :global(body):has(.track) { overflow-x: clip; }
+  .track {
+    --frame-height: max(100svh, 22rem);
+    --nav-space: 4.9rem;
+    --scene-height: calc(var(--frame-height) - var(--nav-space));
+    display: block;
+    position: relative;
+    background: #f8faf9;
+    color: #173438;
+  }
+  .scene { position: relative; isolation: isolate; }
+  .heading { padding: 3rem 7.2%; }
+  .heading p {
+    color: #38645f;
+    font-size: .73rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+  }
+  .heading h2 {
+    margin-top: .6rem;
+    font-size: clamp(2.1rem, min(10.5vw, 10svh), 2.85rem);
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -.055em;
+  }
+  /* The wordmark occupies the rightmost 198 pixels of the official 306 × 79 logo. */
+  .wordmark {
+    display: inline-block;
+    width: 2.83em;
+    height: 1.13em;
+    margin-inline-end: .07em;
+    object-fit: cover;
+    object-position: right center;
+    vertical-align: -.17em;
+  }
+  .estate, .training { position: relative; isolation: isolate; color: #f3fbfa; }
+  .photo, .photo::after { position: absolute; inset: 0; pointer-events: none; }
+  .estate .photo { background: radial-gradient(ellipse at 36% 76%, #16353a, #0d2328 45%, #071319 82%); }
+  .training .photo { background: #112a39; }
+  .photo::after {
+    content: "";
+    top: auto;
+    left: auto;
+    width: 54%;
+    height: 100%;
+    background:
+      linear-gradient(90deg, #0c202ab8 8%, #0c202ab8 65%, transparent 95%) center / cover no-repeat,
+      url("/images/initiatives/mobile-real-estate.webp") center 54% / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent, black 34%);
+  }
+  .training .photo::after {
+    width: 100%;
+    mask-image: none;
+    background-image:
+      linear-gradient(90deg, #102736f5 3%, #102736e8 35%, #173044d9 59%, #173044bd 82%, transparent 100%),
+      linear-gradient(0deg, #102938f0, #102938db 1.9rem, #10293860 4.6rem, transparent 7rem),
+      url("/images/initiatives/overview.webp");
+    background-position: center, center, 15% 55%;
+  }
+  .copy { position: relative; padding: 2.8rem 7.2%; text-shadow: 0 2px 7px #09212aab; }
+  .index { color: #c5e9e2; font-size: .75rem; line-height: 1.4; letter-spacing: .12em; }
+  .copy h3 { margin-top: .25rem; font-size: clamp(1.6rem, min(8.5vw, 8svh), 2.3rem); font-weight: 700; line-height: 1.22; letter-spacing: -.045em; }
+  .subtitle { font-size: .8rem; font-weight: 500; }
+  .summary {
+    margin: .65rem 0 .35rem;
+    color: #f0f7f7;
+    font-size: clamp(.8125rem, 3.5vw, .9375rem);
+    line-height: 1.7;
+  }
+  .summary span { display: block; }
+  .read, .next {
+    display: inline-flex;
+    align-items: center;
+    gap: .8em;
+    min-height: 44px;
+    font-size: .82rem;
+    font-weight: 700;
+  }
+  .read span { font-size: 1.1rem; color: #b9f2e4; }
+  .next, .trainingStop { display: none; }
+  .read:focus-visible, .next:focus-visible, .introLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  /* The unenhanced layout above also exposes both links when scripts are unavailable. */
+  .track[data-wave] { height: calc(var(--frame-height) + 1.06 * var(--scene-height)); }
+  .track[data-wave] .frame { position: sticky; top: 0; height: var(--frame-height); padding-top: var(--nav-space); background: #f8faf9; }
+  .track[data-wave] .scene { height: 100%; overflow: hidden; background: #11262c; }
+  .track[data-wave] .trainingStop { display: block; position: absolute; top: calc(.83 * var(--scene-height)); }
+  .track[data-wave] :is(.estate, .training) { position: static; isolation: auto; }
+  .track[data-wave] .estate .photo::after, .track[data-wave] .training .photo::after { height: 82%; }
+  .track[data-wave] .training .photo {
+    z-index: 2;
+    clip-path: var(--photo-edge, inset(100% 0 0));
+  }
+  .track[data-wave] .edge, .track[data-wave] .liquid, .track[data-wave] .liquid::before { position: absolute; inset: 0; pointer-events: none; }
+  .track[data-wave] .edge {
+    z-index: 1;
+    clip-path: var(--photo-edge, inset(100% 0 0));
+    transform: translateY(var(--rim-offset, 0px));
+    background: linear-gradient(103deg, #6eaaa9, #eefff2 25%, #a6c9d5 46%, #e8e6f4 68%, #fbd7e7 86%, #b4adcb);
+  }
+  .track[data-wave] .liquid {
+    z-index: 3;
+    clip-path: var(--liquid-edge, inset(0 0 64%));
+    background: linear-gradient(102deg, #9fcdc7, #f6fff6 28%, #8dadbd 52%, #e3d9eb 74%, #fff2f4);
+  }
+  .track[data-wave] .liquid::before {
+    content: "";
+    clip-path: inherit;
+    transform: translateY(-2.8px);
+    background-image: linear-gradient(180deg, #f8faf9, #f8faf921 16%, transparent 40%),
+      radial-gradient(ellipse at 19% 20%, #f0f8f6df 7%, #e9f7f384 38%, transparent 77%),
+      var(--liquid-image), var(--liquid-still);
+    background-size: cover;
+    background-position: center 40%;
+  }
+  .track[data-wave] .heading { position: absolute; z-index: 4; left: 7.2%; top: 10%; padding: 0; }
+  .track[data-wave] .copy { position: absolute; z-index: 4; inset: 49% 5% auto 7.2%; padding: 0; }
+  .track[data-wave] .next {
+    position: absolute;
+    z-index: 4;
+    right: 6.2%;
+    bottom: max(1.5%, env(safe-area-inset-bottom));
+    display: inline-flex;
+    font-size: .73rem;
+    font-weight: 500;
+    text-shadow: 0 1px 7px #051822;
+  }
+  .track[data-wave="estate"] .training :is(.copy, .next),
+  .track[data-wave="training"] .estate :is(.copy, .next) { display: none; }
+  @media (orientation: landscape) {
+    .track { --frame-height: max(100svh, 20rem); --nav-space: 4rem; }
+    .track[data-wave] .copy { top: 44%; }
+    .summary { margin: .25rem 0 0; font-size: .8125rem; line-height: 1.5; }
+    .summary span { display: inline; }
+    .track[data-wave] .heading { top: 5%; }
+    .heading h2 br { display: none; }
+    .introLink { bottom: 4%; }
+  }
+}

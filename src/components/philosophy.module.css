@@ -815,68 +815,13 @@
     display: none;
   }
 
-  /* 3つの与えるは、元の形（番号・見出し・本文・丸と線）のまま横に3つ並べて画面に収める
-     （2026-10-06「横ながれがいいね」→「スクロールとかではなく、元のデザインのまま画面におさめる」）。
-     丸と線は縦から横に向きを変え、01→02→03 を左から右へつなぐ。
-     見出しが2行になる列があっても本文の頭がそろうよう、各列は subgrid で親の行を共有する */
   .values {
-    --gap: 12px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: calc(var(--node) + 18px) auto auto auto;
-    column-gap: var(--gap);
-    row-gap: 0;
-    margin-top: 56px;
-  }
-  .value {
-    grid-row: span 4;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: subgrid;
-    grid-template-areas: "." "no" "title" "text";
-    align-items: start;
-  }
-  .no {
-    font-size: 13px;
-  }
-  .valueTitle {
-    margin-top: 8px;
-    font-size: 14px;
-    line-height: 1.35;
-  }
-  .valueText {
-    margin-top: 12px;
-    font-size: 11.5px;
-    line-height: 1.85;
-    letter-spacing: 0.02em;
-  }
-  .rail {
-    top: 0;
-    bottom: auto;
-    left: 0;
-    right: calc(var(--gap) * -1);
-    width: auto;
-    height: var(--node);
-  }
-  .rail::after {
-    left: calc(var(--node) + 6px);
-    right: 6px;
-    top: 50%;
-    bottom: auto;
-    width: auto;
-    height: 1px;
-    transform: translateY(-50%);
-    background: linear-gradient(to right, var(--node-color, var(--teal-2)), rgba(164, 151, 227, 0));
+    display: none;
   }
   .belief {
-    margin-top: 72px;
+    margin-top: clamp(2rem, 9vw, 3rem);
   }
-  /* 本文は 8 字までの句で折る（philosophy-section.tsx の values）。320px 幅でも句の途中で割れない大きさにする */
   @media (max-width: 359.98px) {
-    .values {
-      --gap: 10px;
-    }
-    .valueText {
-      font-size: 10.5px;
-    }
     /* 図を左右の余白に少しはみ出させ、長い一行の入る泡（時間・可能性）をもう一回り大きくする */
     .art {
       justify-self: stretch;

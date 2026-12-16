@@ -2,6 +2,11 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant phone {
+  @media (max-width: 639px), (max-width: 959px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    @slot;
+  }
+}
 
 :root {
   --navy: #1a2e35;

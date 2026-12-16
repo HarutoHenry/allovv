@@ -42,6 +42,7 @@ export function ConsultingDetails() {
               </div>
             ))}
           </dl>
+          <Link href="/guides/real-estate-ai" className="svc-link mt-6">不動産業務の仕組み化の進め方と活用例を見る →</Link>
           <div className="grid md:grid-cols-2 gap-9 mt-12">
             <div>
               <h3 className="text-white font-bold text-xl">見積りで確認すること</h3>
@@ -103,6 +104,7 @@ export function TrainingDetails() {
           </div>
           <p className={`${body} mt-9 pt-7 border-t border-white/15`}>研修後には、見返せる社内マニュアルをお渡しします。社内で実際に使う業務を決めておくと、学んだ指示の型を試し、確認・修正しながら活用を続けやすくなります。</p>
           <Link href="/guides/ai-workflow" className="svc-link mt-6">研修の題材にも使える、改善業務の選び方 →</Link>
+          <p className={`${body} mt-6`}>社員自身が資料を読み、AIへの指示や出力の確認を練習するなら研修が向いています。決まった書式への転記を業務に組み込みたい場合は、<Link href="/services/ai-consulting#scope" className="underline underline-offset-4">AI導入支援の範囲と成果物</Link>をご覧ください。</p>
         </div>
       </section>
       <Questions id="training-faq" items={[

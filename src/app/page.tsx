@@ -1,7 +1,9 @@
 import { Navigation } from "@/components/navigation"
 import { HeroSection } from "@/components/hero-section"
+import { MobileInitiativeStories } from "@/components/mobile-initiative-stories"
 import { PhilosophySection } from "@/components/philosophy-section"
 import { CreativeSection } from "@/components/creative-section"
+import { RealEstateDemo } from "@/components/real-estate-demo"
 import { BusinessSection } from "@/components/business-section"
 import { NewsSection } from "@/components/news-section"
 import { BlogSection } from "@/components/blog-section"
@@ -23,9 +25,11 @@ export default function Home() {
     <>
       <Navigation />
       <HashScroll />
-      <main id="main">
+      <main id="main" className="overflow-x-clip">
         <HeroSection />
+        <MobileInitiativeStories />
         <BusinessSection />
+        <RealEstateDemo />
         <CreativeSection />
         <PhilosophySection />
         <NewsSection />

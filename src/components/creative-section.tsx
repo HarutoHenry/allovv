@@ -1,5 +1,6 @@
 "use client"
 
+import { CopyLine } from "@/components/phrase-wrap"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
@@ -442,7 +443,7 @@ export function CreativeSection() {
                       <p className="font-display font-light text-xs tracking-[0.15em] uppercase text-[#7dd8ca] mb-1.5">
                         {work.en}
                       </p>
-                      <p className="text-navy font-bold text-base leading-snug">{work.lead}</p>
+                      <p className="text-navy font-bold text-base leading-snug text-balance">{work.lead}</p>
                       <p className="mt-2 text-navy/50 text-xs tracking-wide">
                         {work.tags.join(" ／ ")}
                       </p>
@@ -494,7 +495,8 @@ export function CreativeSection() {
         className={`relative z-10 max-w-[1180px] mx-auto px-5 pb-20 md:pb-24 text-center ${pinned ? "" : "pt-14"}`}
       >
         <p className="text-navy/70 text-sm leading-relaxed mb-6">
-          用途・尺・納期に合わせて構成からご提案します。まずはご相談ください。
+          <CopyLine>用途・尺・納期に合わせて構成からご提案します。</CopyLine>
+          <CopyLine>まずはご相談ください。</CopyLine>
         </p>
         <Link
           href="#contact"

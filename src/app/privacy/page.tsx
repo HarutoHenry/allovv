@@ -1,3 +1,4 @@
+import { Sentences } from "@/components/phrase-wrap"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { pageMetadata } from "@/lib/seo"
@@ -94,7 +95,7 @@ export default function PrivacyPage() {
             プライバシーポリシー
           </h1>
           <p className="text-navy/40 text-xs text-center mb-16">
-            制定日：2026年7月10日／最終改定日：2026年10月12日
+            <span className="inline-block">制定日：2026年7月10日／</span><span className="inline-block">最終改定日：2026年10月12日</span>
           </p>
 
           <div className="space-y-12">
@@ -108,7 +109,7 @@ export default function PrivacyPage() {
                     key={paragraph}
                     className="text-navy/70 text-sm leading-relaxed mb-2"
                   >
-                    {paragraph}
+                    <Sentences>{paragraph}</Sentences>
                   </p>
                 ))}
                 {section.list && (

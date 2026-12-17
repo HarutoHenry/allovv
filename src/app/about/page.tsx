@@ -5,7 +5,7 @@ import { Cormorant_Garamond, Shippori_Mincho } from "next/font/google"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { JsonLd } from "@/components/json-ld"
-import { PhraseWrap } from "@/components/phrase-wrap"
+import { CopyLine, PhraseWrap } from "@/components/phrase-wrap"
 import { ORG_ID, PERSON_ID, SITE_URL, breadcrumbJsonLd, pageMetadata } from "@/lib/seo"
 import styles from "./profile.module.css"
 
@@ -140,10 +140,13 @@ export default function AboutPage() {
                 <div className={`${s.body} ${s.rise}`} style={delay(550)}>
                   <p>1999年生まれ、San Diego, CaliforniaでComputer Scienceを専攻。</p>
                   <p>
-                    AIは、いまや誰もが手軽に使えるものになりました。ツールそのものでは差がつきにくくなった今、成果を分けるのは、業務の本質をとらえて仕組みを組み立てる力と、それを自社の仕事に応用していく力だと考えています。
+                    <CopyLine>AIは、いまや誰もが手軽に使えるものになりました。</CopyLine>
+                    <CopyLine>ツールそのものでは差がつきにくくなった今、成果を分けるのは、業務の本質をとらえて仕組みを組み立てる力と、それを自社の仕事に応用していく力だと考えています。</CopyLine>
                   </p>
                   <p>
-                    その土台になるのが、物事を筋道立てて整理する論理的思考力と、そこから新しいかたちを生み出す創造力です。私はこの二つを強みに、一社一社の業務に合ったAIの仕組みを設計し、日本の企業が本来持っている力をもっと引き出していきたい。その思いから、Allovvを立ち上げました。
+                    <CopyLine>その土台になるのが、物事を筋道立てて整理する論理的思考力と、そこから新しいかたちを生み出す創造力です。</CopyLine>
+                    <CopyLine>私はこの二つを強みに、一社一社の業務に合ったAIの仕組みを設計し、日本の企業が本来持っている力をもっと引き出していきたい。</CopyLine>
+                    <CopyLine>その思いから、Allovvを立ち上げました。</CopyLine>
                   </p>
                 </div>
                 <p className={`${s.sign} ${s.rise}`} style={delay(650)}>
@@ -205,7 +208,8 @@ export default function AboutPage() {
                 <PhraseWrap text="Allovvのご支援について" />
               </h2>
               <p className="svc-jp mt-5 max-w-[34em] text-[15px] leading-[1.95] text-navy/75 text-pretty">
-                業務を洗い出し、AIで置き換えられるところから仕組みにしていくAI導入コンサルティングを中心に、社員向けのAI活用研修やAIクリエイティブ制作も承っています。
+                <CopyLine>業務を洗い出し、AIで置き換えられるところから仕組みにしていくAI導入コンサルティングを中心に、</CopyLine>
+                <CopyLine>社員向けのAI活用研修や<wbr />AIクリエイティブ制作も<wbr />承っています。</CopyLine>
               </p>
               <Link
                 href="/services/ai-consulting"

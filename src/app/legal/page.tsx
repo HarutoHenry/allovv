@@ -1,3 +1,4 @@
+import { Sentences } from "@/components/phrase-wrap"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { pageMetadata } from "@/lib/seo"
@@ -74,11 +75,11 @@ export default function LegalPage() {
             <tbody>
               {items.map((item) => (
                 <tr key={item.label} className="border-b border-navy/10">
-                  <th className="py-5 pr-4 text-left text-navy/50 text-sm font-medium w-32 md:w-44 align-top">
+                  <th className="py-5 pr-4 text-left text-navy/50 text-sm font-medium w-[36%] sm:w-32 md:w-44 align-top">
                     {item.label}
                   </th>
                   <td className="py-5 text-navy/80 text-sm leading-relaxed">
-                    {item.value}
+                    <Sentences>{item.value}</Sentences>
                   </td>
                 </tr>
               ))}

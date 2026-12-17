@@ -1,3 +1,4 @@
+import { CopyLine, Sentences } from "@/components/phrase-wrap"
 import Image from "next/image"
 import Link from "next/link"
 import storyStyles from "@/components/guides/initiative-story.module.css"
@@ -58,7 +59,9 @@ export default function InitiativesPage() {
             <div>
               <h1 className="text-[clamp(1.75rem,4vw,3.25rem)] leading-tight font-bold tracking-tight">{title}</h1>
               <p className="mt-5 max-w-[30em] text-base leading-[1.9] text-navy/80 md:text-lg">
-                現場の業務を洗い出し、AIで改善できるところから仕組みを作ります。社員が仕事でAIを使えるようになるための研修や、AIを使った制作にも取り組んでいます。
+                <CopyLine>現場の業務を洗い出し、<wbr />AIで改善できるところから<wbr />仕組みを作ります。</CopyLine>
+                <CopyLine>社員が仕事でAIを使えるようになるための研修や、</CopyLine>
+                <CopyLine>AIを使った制作にも取り組んでいます。</CopyLine>
               </p>
             </div>
             <Image
@@ -81,7 +84,7 @@ export default function InitiativesPage() {
                   </span>
                   <p id={`${topic.id}-category`} className={storyStyles.category}>{topic.category}</p>
                   <h2 id={`${topic.id}-title`}>{topic.heading.join("")}</h2>
-                  <p>{topic.summaryLines.join("")}</p>
+                  <p>{topic.summaryLines.map(line => <CopyLine key={line}>{line}</CopyLine>)}</p>
                   <span id={topic.id === "real-estate-ai" ? "real-estate-ai-actions" : undefined} className={storyStyles.cardRead}>取り組みを読む <span aria-hidden="true">→</span></span>
                 </Link>
               </section>
@@ -95,7 +98,7 @@ export default function InitiativesPage() {
                 className={`flex flex-col rounded-2xl border border-navy/10 bg-linear-to-br to-white p-5 sm:p-6 ${initiative.color}`}
               >
                 <h2 className="text-xl leading-snug font-bold">{initiative.title}</h2>
-                <p className="mt-3 grow text-[15px] leading-[1.85] text-navy/80">{initiative.description}</p>
+                <p className="mt-3 grow text-[15px] leading-[1.85] text-navy/80"><Sentences>{initiative.description}</Sentences></p>
                 <Link
                   href={initiative.href}
                   className="mt-3 flex min-h-11 items-center gap-2 self-start text-sm leading-snug font-bold underline decoration-navy/30 underline-offset-4 hover:decoration-navy"
@@ -109,7 +112,7 @@ export default function InitiativesPage() {
           <section className="mt-12 flex flex-col items-start justify-between gap-5 border-t border-navy/12 pt-7 sm:flex-row sm:items-center md:mt-16">
             <div>
               <h2 className="text-xl font-bold">AI活用・制作について相談する</h2>
-              <p className="mt-2 text-sm leading-relaxed text-navy/80">改善したい業務や、作りたいものをお聞かせください。</p>
+              <p className="mt-2 text-sm leading-relaxed text-navy/80"><Sentences>改善したい業務や、作りたいものをお聞かせください。</Sentences></p>
             </div>
             <Link
               href="/#contact"

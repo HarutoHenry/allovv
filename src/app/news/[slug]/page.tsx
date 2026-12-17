@@ -1,3 +1,4 @@
+import { Sentences } from "@/components/phrase-wrap"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -128,10 +129,13 @@ export default async function NewsDetailPage({ params }: Props) {
                 return (
                   <ul key={i} className="list-disc list-outside pl-5 mb-6 space-y-2">
                     {items.map((li, j) => (
-                      <li key={j}>{li.replace(/^- /, "").replace(/\*\*/g, "")}</li>
+                      <li key={j} className="text-balance">{li.replace(/^- /, "").replace(/\*\*/g, "")}</li>
                     ))}
                   </ul>
                 )
+              }
+              if (!block.includes("**") && !/https?:/.test(block)) {
+                return <p key={i} className="mb-6"><Sentences>{block}</Sentences></p>
               }
               const withBold = block.replace(/\*\*(.+?)\*\*/g, (_, t) => `<strong>${t}</strong>`)
               const withLinks = withBold.replace(

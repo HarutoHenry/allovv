@@ -7,8 +7,9 @@ import { IndustryCases } from "@/components/services/industry-cases"
 import { SystemizeCanvas } from "@/components/services/systemize-canvas"
 import { SlipMark } from "@/components/services/slip-mark"
 import { PlanRow } from "@/components/services/plan-row"
+import { ServiceLines } from "@/components/services/service-lines"
 import { JsonLd } from "@/components/json-ld"
-import { PhraseWrap } from "@/components/phrase-wrap"
+import { CopyLine, PhraseWrap, Sentences } from "@/components/phrase-wrap"
 import { ORG_ID, SITE_URL, breadcrumbJsonLd, pageMetadata, yen } from "@/lib/seo"
 
 export const metadata = pageMetadata({
@@ -30,13 +31,13 @@ const plans = [
     ctaLabel: "研修の内容を見る",
     ctaHref: "/services/ai-training",
     features: [
-      "全10〜12時間（半日×3回など、日程はご相談）",
-      "1社5名まで（人数の追加はご相談ください）",
-      "貴社の実際の業務・書類を教材に使います",
+      "全10〜12時間{（半日×3回など、日程はご相談）}",
+      "1社5名まで{（人数の追加はご相談ください）}",
+      "貴社の実際の{業務・書類を教材に使います}",
       "生成AIの基礎と、やってはいけないこと",
-      "指示文（プロンプト）の書き方と社内の型づくり",
+      "{指示文（プロンプト）の書き方と}社内の型づくり",
       "バックオフィス・営業・会議でのAI活用",
-      "受講後に見返せる社内マニュアルをお渡しします",
+      "受講後に見返せる{社内マニュアルをお渡しします}",
       "オンライン・貴社への訪問どちらも対応",
     ],
     featuresLabel: null,
@@ -54,13 +55,13 @@ const plans = [
     ctaHref: "/#contact",
     featuresLabel: "対応できる業務を見る",
     features: [
-      "メール対応（問い合わせ返信を下書きまで）",
-      "見積書の作成（過去の見積を元に金額入りで）",
-      "シフト作成（希望と人数からたたき台を）",
-      "打ち合わせの議事録（録音から決定事項を）",
-      "契約書・規程のチェック（抜け・気になる点の洗い出し）",
-      "発注予測（飲食店。次に頼む量と抜けを出す）",
-      "事業承継・引き継ぎを楽にする業務AI化（ベテランの手順を手順書に）",
+      "メール対応{（問い合わせ返信を下書きまで）}",
+      "見積書の作成{（過去の見積を元に金額入りで）}",
+      "シフト作成{（希望と人数からたたき台を）}",
+      "打ち合わせの議事録{（録音から決定事項を）}",
+      "契約書・規程のチェック{（抜け・気になる点の洗い出し）}",
+      "発注予測{（飲食店。次に頼む量と抜けを出す）}",
+      "事業承継・引き継ぎを楽にする業務AI化{（ベテランの手順を手順書に）}",
     ],
     featureNote: {
       label: null,
@@ -270,8 +271,8 @@ export default function AiConsultingPage() {
               SERVICES
             </Link>
 
-            <div className="mt-10 md:mt-14 grid md:grid-cols-12 gap-x-10 gap-y-7 items-end">
-              <div className="md:col-span-7">
+            <div className="mt-10 md:mt-14 grid md:grid-cols-[minmax(0,1fr)_min(62.5%,31.5em)] gap-x-[min(2.4vw,2rem)] gap-y-7 items-end text-[15px] md:text-[clamp(0.875rem,1.76vw,1.0625rem)]">
+              <div className="@container">
                 <p className="svc-kicker svc-enter">
                   <SlipMark />
                   Systemize
@@ -282,10 +283,11 @@ export default function AiConsultingPage() {
                 </h1>
               </div>
               <p
-                className="svc-jp svc-enter md:col-span-5 text-white/75 text-[15px] md:text-[17px] leading-[1.9] text-pretty md:pb-3"
+                className="svc-jp svc-enter max-w-[31.5em] text-white/75 leading-[1.9] md:pb-3"
                 style={{ "--d": "380ms" } as React.CSSProperties}
               >
-                AllovvのAI導入支援は、普段の仕事を伺うところから始まります。AIに任せる下書きや転記と、人が確認する工程を決め、仕組みの構築から担当者への引き継ぎまで伴走します。
+                <CopyLine>AllovvのAI導入支援は、普段の仕事を<wbr />伺うところから始まります。</CopyLine>
+                <CopyLine>AIに任せる下書きや転記と、<wbr />人が確認する工程を決め、<wbr />仕組みの構築から<wbr />担当者への引き継ぎまで伴走します。</CopyLine>
               </p>
             </div>
 
@@ -317,7 +319,7 @@ export default function AiConsultingPage() {
                           <span className="svc-plan-badge inline-block px-3 py-1 rounded-full text-[12px] font-bold tracking-[0.04em]">
                             {plan.badge}
                           </span>
-                          <h2 className="mt-5 text-[1.625rem] md:text-[2rem] font-bold leading-[1.3]">{plan.title}</h2>
+                          <h2 className="mt-5 text-[clamp(1.4rem,7.4vw,1.625rem)] md:text-[clamp(1.75rem,3.4vw,2rem)] font-bold leading-[1.3]">{plan.title}</h2>
                           <p className="svc-plan-muted mt-2 text-[14px] md:text-[15px]">{plan.subtitle}</p>
 
                           {plan.price === "お見積り" ? (
@@ -353,9 +355,9 @@ export default function AiConsultingPage() {
                               </summary>
                               <ul className="space-y-3 pt-5 pb-1">
                                 {plan.features.map((feature) => (
-                                  <li key={feature} className="svc-jp svc-plan-body text-pretty flex items-start gap-3 text-[15px] leading-[1.7]">
+                                  <li key={feature} className="svc-jp svc-plan-body text-balance flex items-start gap-3 text-[15px] leading-[1.7]">
                                     <CheckIcon className="svc-plan-check" />
-                                    {feature}
+                                    <span><ServiceLines text={feature} /></span>
                                   </li>
                                 ))}
                               </ul>
@@ -363,9 +365,9 @@ export default function AiConsultingPage() {
                           ) : (
                             <ul className="space-y-3">
                               {plan.features.map((feature) => (
-                                <li key={feature} className="svc-jp svc-plan-body text-pretty flex items-start gap-3 text-[15px] leading-[1.7]">
+                                <li key={feature} className="svc-jp svc-plan-body text-balance flex items-start gap-3 text-[15px] leading-[1.7]">
                                   <CheckIcon className="svc-plan-check" />
-                                  {feature}
+                                  <span><ServiceLines text={feature} /></span>
                                 </li>
                               ))}
                             </ul>
@@ -374,9 +376,9 @@ export default function AiConsultingPage() {
                           {plan.featureNote && (
                             <ul className="mt-6 space-y-2.5">
                               {plan.featureNote.items.map((item) => (
-                                <li key={item} className="svc-jp svc-plan-muted text-pretty flex items-start gap-3 text-[14px] leading-[1.75]">
+                                <li key={item} className="svc-jp svc-plan-muted text-balance flex items-start gap-3 text-[14px] leading-[1.75]">
                                   <CheckIcon className="svc-plan-check" />
-                                  {item}
+                                  <span><Sentences>{item}</Sentences></span>
                                 </li>
                               ))}
                             </ul>
@@ -389,16 +391,15 @@ export default function AiConsultingPage() {
 
                 {/* 料金の考え方（業務ごとの参考価格 → まとめると割引。率は公開しない）*/}
                 <div className="mt-14 md:mt-20 pt-10 border-t border-white/10 grid lg:grid-cols-12 gap-x-10 gap-y-8">
-                  <p className="svc-jp lg:col-span-7 text-white/70 text-[15px] leading-[1.9]">
-                    料金は、AIに任せる業務の内容によって変わります。<br className="hidden md:block" />
-                    2業務以上をお選びの場合は、合計から割り引いた一式価格でご提示します。<br className="hidden md:block" />
-                    御社に必要な業務だけを選んでいただくため、最終的なお見積りはヒアリングのうえでご提示します。
+                  <p className="svc-jp lg:col-span-7 max-w-[40em] text-white/70 text-[15px] leading-[1.9]">
+                    <CopyLine>料金は、AIに任せる業務の内容によって変わります。</CopyLine>
+                    <CopyLine>2業務以上をお選びの場合は、<wbr />合計から割り引いた<wbr />一式価格でご提示します。</CopyLine>
+                    <CopyLine>御社に必要な業務だけを<wbr />選んでいただくため、<wbr />最終的なお見積りは<wbr />ヒアリングのうえでご提示します。</CopyLine>
                   </p>
                   <div className="lg:col-span-5 lg:col-start-8 space-y-4">
-                    <p className="text-white/55 text-[13px]">すべての料金は税別です。詳細はお問い合わせください。</p>
+                    <p className="text-white/55 text-[13px] text-balance">すべての料金は税別です。<wbr />詳細はお問い合わせください。</p>
                     <Link href="/faq" className="svc-jp svc-link svc-link--wrap text-[14px] leading-[1.9]">
-                      よくあるご質問（セキュリティ・導入期間・費用）はこちら
-                      <Arrow />
+                      よくあるご質問<wbr />（セキュリティ・導入期間・費用）<span className="whitespace-nowrap">はこちら<Arrow /></span>
                     </Link>
                   </div>
                 </div>
@@ -415,12 +416,15 @@ export default function AiConsultingPage() {
             <h2 className="svc-display svc-rise text-white">
               <PhraseWrap text="AI導入コンサルティングは、業務の洗い出しから始めます" />
             </h2>
-            <div className="svc-jp svc-rise mt-10 md:mt-14 grid md:grid-cols-2 gap-6 md:gap-10 text-white/70 text-[15px] md:text-[17px] leading-[1.95]">
+            <div className="svc-jp svc-rise mt-10 md:mt-14 grid md:grid-cols-2 gap-6 lg:gap-10 text-white/70 text-[15px] md:text-[clamp(0.875rem,1.75vw,1.0625rem)] leading-[1.95]">
               <p>
-                最初に、日々の業務の流れをお伺いします。そのうえで、AIで置き換えられるところと人が残すべきところを整理し、効果の出やすい業務からご提案します。
+                <CopyLine>最初に、日々の業務の流れをお伺いします。</CopyLine>
+                <CopyLine>そのうえで、AIで置き換えられるところと人が残すべきところを整理し、効果の出やすい業務からご提案します。</CopyLine>
               </p>
               <p>
-                特定のツールを入れることが目的ではありません。洗い出しの結果、AIを使わないほうがよい業務であれば、そのようにお伝えします。ご相談は無料です。
+                <CopyLine>特定のツールを入れることが目的ではありません。</CopyLine>
+                <CopyLine>洗い出しの結果、AIを使わないほうがよい業務であれば、そのようにお伝えします。</CopyLine>
+                <CopyLine>ご相談は無料です。</CopyLine>
               </p>
             </div>
           </div>
@@ -451,8 +455,10 @@ export default function AiConsultingPage() {
                 </li>
               ))}
             </ol>
-            <p className="svc-jp mt-16 md:mt-20 pt-8 border-t border-white/10 text-white/80 text-[17px] leading-[1.9] max-w-[62ch] lg:max-w-none">
-              対象業務と必要な資料が揃い、ご契約・ご入金の確認後、<strong className="text-[#9fe8dc] font-bold whitespace-nowrap">最短2営業日</strong>で導入できます。業務フローの整理から進める標準的な進行では、<span className="whitespace-nowrap">1〜2週間程度</span>が目安です。連携先や書類の種類が増える場合は、必要な期間を個別に確認します。
+            <p className="svc-jp mt-16 md:mt-20 pt-8 border-t border-white/10 text-white/80 text-[clamp(0.9375rem,1.8vw,1.0625rem)] leading-[1.9]">
+              <CopyLine>対象業務と必要な資料が揃い、<wbr />ご契約・ご入金の確認後、<wbr /><strong className="text-[#9fe8dc] font-bold whitespace-nowrap">最短2営業日</strong>で導入できます。</CopyLine>
+              <CopyLine>業務フローの整理から進める<wbr />標準的な進行では、<wbr /><span className="whitespace-nowrap">1〜2週間程度</span>が目安です。</CopyLine>
+              <CopyLine>連携先や書類の種類が増える場合は、<wbr />必要な期間を個別に確認します。</CopyLine>
             </p>
           </div>
         </section>
@@ -461,10 +467,9 @@ export default function AiConsultingPage() {
         <section className="border-t border-white/10">
           <div className="max-w-[1200px] mx-auto px-5 md:px-10 py-24 md:py-32">
             <h2 className="svc-h2 text-white">AIに任せられる業務の例</h2>
-            <p className="svc-jp mt-6 text-white/70 text-[15px] leading-[1.9] max-w-[62ch]">
-              これらは一例です。実際に任せる業務は、御社の業務を伺ったうえで一緒に決めます。料金は1業務あたり
-              <span className="font-num text-white font-medium">¥50,000〜</span>
-              （税別）です。
+            <p className="svc-jp mt-6 text-white/70 text-[15px] leading-[1.9]">
+              <CopyLine>これらは一例です。実際に任せる業務は、御社の業務を伺ったうえで一緒に決めます。</CopyLine>
+              <CopyLine>料金は1業務あたり<wbr /><span className="font-num text-white font-medium whitespace-nowrap">¥50,000〜</span>（税別）です。</CopyLine>
             </p>
             <dl className="mt-12 md:mt-16 border-b border-white/10">
               {tasks.map((task) => (
@@ -472,7 +477,7 @@ export default function AiConsultingPage() {
                   <dt className="svc-jp text-balance sm:col-span-5 lg:col-span-4 text-white font-bold text-[clamp(1.25rem,2.2vw,1.625rem)] leading-[1.35]">
                     {task.name}
                   </dt>
-                  <dd className="svc-jp sm:col-span-7 lg:col-span-8 text-white/65 text-[15px] leading-[1.8] sm:pt-1.5">{task.body}</dd>
+                  <dd className="svc-jp sm:col-span-7 lg:col-span-8 text-white/65 text-[15px] leading-[1.8] sm:pt-1.5"><Sentences>{task.body}</Sentences></dd>
                 </div>
               ))}
             </dl>
@@ -483,7 +488,7 @@ export default function AiConsultingPage() {
         <section className="px-3 md:px-5">
           <div className="svc-open rounded-2xl bg-[#e0f7f4] text-[#1a2e35]">
             <div className="max-w-[1200px] mx-auto px-5 md:px-10 py-20 md:py-28">
-              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+              <div className="flex flex-col md:flex-row md:flex-wrap md:items-end md:justify-between gap-6">
                 <h2 className="svc-h2">
                   <PhraseWrap text="情報の取り扱いと、導入後のこと" />
                 </h2>
@@ -498,7 +503,7 @@ export default function AiConsultingPage() {
                     <h3 className="md:col-span-5 lg:col-span-6 text-[1.25rem] md:text-[1.5rem] font-bold leading-[1.45]">
                       <PhraseWrap text={item.title} />
                     </h3>
-                    <p className="svc-jp md:col-span-7 lg:col-span-6 text-[#1a2e35]/75 text-[15px] leading-[1.9] md:pt-1">{item.body}</p>
+                    <p className="svc-jp md:col-span-7 lg:col-span-6 text-[#1a2e35]/75 text-[15px] leading-[1.9] md:pt-1"><Sentences>{item.body}</Sentences></p>
                   </div>
                 ))}
               </div>
@@ -515,9 +520,9 @@ export default function AiConsultingPage() {
             Contact
           </p>
           <h2 className="svc-cta-h svc-rise text-white mt-6">まずはご相談ください</h2>
-          <div className="mt-12 md:mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
-            <p className="svc-jp text-white/70 text-[15px] md:text-[17px] leading-[1.9]">
-              貴社の状況をヒアリングしたうえで、最適なプランをご提案します。
+          <div className="mt-12 md:mt-16 pt-8 border-t border-white/10 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-8">
+            <p className="svc-jp text-white/70 text-[clamp(0.9375rem,1.75vw,1.0625rem)] leading-[1.9]">
+              <CopyLine>貴社の状況をヒアリングしたうえで、<wbr />最適なプランをご提案します。</CopyLine>
             </p>
             <Link href="/#contact" className="svc-btn svc-btn--pastel self-start md:self-auto">
               無料相談はこちら

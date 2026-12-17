@@ -1,5 +1,6 @@
 "use client"
 
+import { CopyLine } from "@/components/phrase-wrap"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { trackEvent } from "@/lib/analytics/client"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
@@ -263,7 +264,7 @@ export function ContactSection() {
                   ですか？
                   {typoWarned && (
                     <span className="block mt-0.5 text-[#b7791f]">
-                      お間違いでなければ、そのままもう一度「送信する」を押してください。
+                      <CopyLine>お間違いでなければ、<wbr />そのままもう一度<wbr />「送信する」を押してください。</CopyLine>
                     </span>
                   )}
                 </p>
@@ -322,7 +323,7 @@ export function ContactSection() {
               placeholder="お問い合わせ内容をご記入ください"
             />
             <p id="message-help" className="mt-1.5 text-xs leading-relaxed text-navy/70">
-              メッセージには機密情報や個人情報を含めないようお願いします。
+              <CopyLine>メッセージには<wbr />機密情報や個人情報を<wbr />含めないようお願いします。</CopyLine>
             </p>
             {errors.message && <p id="message-error" className="mt-1.5 text-xs text-[#d6456b]">{errors.message}</p>}
           </div>
@@ -341,7 +342,8 @@ export function ContactSection() {
               <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
-              お問い合わせありがとうございます。担当者よりご連絡いたします。
+              <CopyLine>お問い合わせありがとうございます。</CopyLine>
+              <CopyLine>担当者よりご連絡いたします。</CopyLine>
             </p>
           )}
           {status === "error" && (

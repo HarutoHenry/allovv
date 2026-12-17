@@ -1,3 +1,4 @@
+import { Sentences } from "@/components/phrase-wrap"
 import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
@@ -14,7 +15,7 @@ export default function GuidesPage() {
       <div className="max-w-[1100px] mx-auto px-5 md:px-10 pt-36 pb-24 md:pb-32">
         <p className="font-display text-sm tracking-widest text-[#42665e]">ALLOVV GUIDES</p>
         <h1 className="mt-6 text-[clamp(2rem,5vw,3.5rem)] font-bold leading-[1.35]">AI導入・業務改善ガイド</h1>
-        <p className="mt-7 max-w-[42em] text-[16px] md:text-lg leading-[1.95] text-[#3f5b58]">AIを仕事で使うために、何を整理し、どんな支援を選ぶか。日々の業務を起点に、導入前の疑問を解きほぐします。</p>
+        <p className="mt-7 max-w-[42em] text-[16px] md:text-lg leading-[1.95] text-[#3f5b58]"><Sentences>AIを仕事で使うために、何を整理し、どんな支援を選ぶか。日々の業務を起点に、導入前の疑問を解きほぐします。</Sentences></p>
         <div className="grid md:grid-cols-2 gap-6 mt-14">
           {[
             { href: "/guides/ai-workflow", label: "01 / 業務から考える", title: "AIで業務改善するには？", text: "業務の洗い出し、AIに任せる範囲、効果の測り方。見積書の作成を例に、仕組み化までの判断を整理します。" },
@@ -24,7 +25,7 @@ export default function GuidesPage() {
           ].map(item => <Link key={item.href} href={item.href} className="block rounded-2xl bg-white border border-[#1a2e35]/10 p-7 md:p-10 hover:border-[#529e8e] transition-colors">
             <p className="text-xs tracking-wider text-[#42665e]">{item.label}</p>
             <h2 className="mt-8 text-2xl font-bold leading-relaxed">{item.title}</h2>
-            <p className="mt-5 text-[15px] leading-[1.95] text-[#3f5b58]">{item.text}</p>
+            <p className="mt-5 text-[15px] leading-[1.95] text-[#3f5b58]"><Sentences>{item.text}</Sentences></p>
             <p className="mt-8 text-sm font-bold text-[#42665e]">ガイドを読む →</p>
           </Link>)}
         </div>

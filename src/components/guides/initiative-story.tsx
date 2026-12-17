@@ -1,3 +1,4 @@
+import { CopyLine } from "@/components/phrase-wrap"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -89,7 +90,7 @@ export function InitiativeStory({ topic, modified, sections, children }: {
             </h2>
             <p id={estate ? undefined : "questions"}>{estate
               ? <>普段のお仕事の流れを伺いながら、<br />どこから始めるか一緒に考えます。</>
-              : <>初回は普段の作業をお話しいただくだけで大丈夫です。<br />書類の原本や機密情報を送る必要はありません。</>}
+              : <><CopyLine>初回は普段の作業を<wbr />お話しいただくだけで大丈夫です。</CopyLine><CopyLine>書類の原本や機密情報を<wbr />送る必要はありません。</CopyLine></>}
             </p>
             <Link className="svc-btn svc-btn--pastel" href="/#contact">{estate ? "不動産業務の仕組み化を相談する" : "自社の業務を相談する"} <span aria-hidden="true">→</span></Link>
             {estate && <Link className={styles.consultFees} href="/services/ai-consulting#pricing">AI導入支援の料金を見る <span aria-hidden="true">→</span></Link>}

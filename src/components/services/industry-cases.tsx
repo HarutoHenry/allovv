@@ -1,3 +1,4 @@
+import { CopyLine } from "@/components/phrase-wrap"
 import { SlipMark } from "@/components/services/slip-mark"
 
 // 実測の裏付けがない成果数値は載せず、相談時に検討する入力・出力・確認を示す。
@@ -19,7 +20,10 @@ export function IndustryCases() {
     <div className="max-w-[1200px] mx-auto px-5 md:px-10 pt-16 md:pt-24 pb-24 md:pb-32">
       <p className="svc-kicker"><SlipMark />Use Cases</p>
       <h2 className="svc-h2 text-white mt-5">業種別・AI活用の検討例</h2>
-      <p className="mt-6 text-white/70 text-[15px] leading-[1.9] max-w-[50em]">業務を整理するときの例です。Allovvの導入実績や効果の実測値ではありません。実際に対応する範囲は、元資料・既存ツール・確認できる担当者を伺って決めます。</p>
+      <p className="mt-6 text-white/70 text-[15px] leading-[1.9] max-w-[50em]">
+        <CopyLine>業務を整理するときの例です。<wbr />Allovvの導入実績や効果の<wbr />実測値ではありません。</CopyLine>
+        <CopyLine>実際に対応する範囲は、<wbr />元資料・既存ツール・確認できる担当者を<wbr />伺って決めます。</CopyLine>
+      </p>
       <div className="grid md:grid-cols-2 gap-x-12 mt-10">
         {industries.map(item => (
           <details key={item.name} className="py-6 border-t border-white/15">

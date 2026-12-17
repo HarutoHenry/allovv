@@ -1,3 +1,4 @@
+import { CopyLine, Sentences } from "@/components/phrase-wrap"
 import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
@@ -128,7 +129,7 @@ export default function FaqPage() {
             よくあるご質問
           </h1>
           <p className="text-navy/50 text-sm text-center mb-16 leading-relaxed">
-            AI導入・AI仕組み化について、よくいただくご質問をまとめました。
+            <CopyLine>AI導入・AI仕組み化について、<wbr />よくいただくご質問をまとめました。</CopyLine>
           </p>
 
           <div className="space-y-14">
@@ -144,7 +145,7 @@ export default function FaqPage() {
                       className="glass-card feature-card px-6 py-5 group"
                     >
                       <summary className="cursor-pointer list-none flex items-start justify-between gap-4">
-                        <span className="text-navy font-medium text-sm leading-relaxed">
+                        <span className="text-navy font-medium text-sm leading-relaxed text-balance">
                           Q. {item.q}
                         </span>
                         <svg
@@ -162,7 +163,7 @@ export default function FaqPage() {
                         </svg>
                       </summary>
                       <p className="text-navy/70 text-sm leading-relaxed mt-4">
-                        {item.a}
+                        <Sentences>{item.a}</Sentences>
                       </p>
                     </details>
                   ))}
@@ -174,7 +175,7 @@ export default function FaqPage() {
           {/* CTA */}
           <div className="text-center mt-20">
             <p className="text-navy/60 text-sm mb-6">
-              その他のご質問は、お気軽にお問い合わせください。
+              <CopyLine>その他のご質問は、<wbr />お気軽にお問い合わせください。</CopyLine>
             </p>
             <Link
               href="/#contact"

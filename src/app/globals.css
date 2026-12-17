@@ -96,7 +96,30 @@
   p, li { line-height: 1.75; text-wrap: pretty; }
   strong { font-weight: 600; }
   h1, h2, h3 { text-wrap: balance; }
+  main :where(h1, h2, h3, h4, p, dd, dt, li, summary, figcaption, td, th) {
+    line-break: strict;
+  }
+  main :where(h1, h2, h3, h4, dd, dt, figcaption, summary) {
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
   ::selection { background: rgba(159, 232, 220, 0.45); color: #0f1e24; }
+}
+
+/* 文と文は改行し、1行に収まらない文だけを読みやすい長さに折り返す。 */
+.jp-line {
+  display: block;
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* 入る語句を順に並べ、語句自体が列より長いときだけその中で折り返す。 */
+.jp-phrases { text-wrap: wrap; }
+.jp-phrases > span {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: top;
+  text-wrap: balance;
 }
 
 /* ── Skip link（キーボード利用者向け） ── */
@@ -450,19 +473,19 @@
 .svc-display,
 .svc-cta-h { word-break: auto-phrase; text-wrap: balance; }
 .svc-h2 {
-  font-size: clamp(1.75rem, 3.4vw, 2.625rem);
+  font-size: clamp(min(1.75rem, 7.4vw), 3.4vw, 2.625rem);
   line-height: 1.35;
   letter-spacing: -0.005em;
   font-weight: 700;
 }
 .svc-display {
-  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-size: clamp(min(1.5rem, 6.25vw), 4vw, 3rem);
   line-height: 1.4;
   letter-spacing: -0.01em;
   font-weight: 700;
 }
 .svc-cta-h {
-  font-size: clamp(2rem, 7.2vw, 5.5rem);
+  font-size: clamp(min(2rem, 8.3vw), 7.2vw, 5.5rem);
   line-height: 1.15;
   letter-spacing: -0.02em;
   font-weight: 700;
@@ -530,6 +553,8 @@
 .svc-link {
   position: relative;
   display: inline-flex;
+  text-wrap: balance;
+  word-break: auto-phrase;
   align-items: center;
   gap: 8px;
   color: #9fe8dc;
@@ -911,4 +936,7 @@
 
 .svc-h1--consulting { font-size: clamp(2rem, 9.4vw, 3.875rem); line-height: 1.22; }
 .svc-h1--consulting > span { display: block; }
-@media (min-width: 768px) { .svc-h1--consulting { font-size: clamp(2rem, 4.2vw, 3.875rem); } }
+@media (min-width: 768px) {
+  /* 「コンサルティング」の8文字が見出しの列に収まる範囲で拡大する。 */
+  .svc-h1--consulting { font-size: clamp(1.75rem, min(12.25cqi, 4.2vw), 3.875rem); }
+}

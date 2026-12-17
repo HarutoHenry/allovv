@@ -1,3 +1,4 @@
+import { Sentences } from "@/components/phrase-wrap"
 import { Fragment } from "react"
 import styles from "./workflow-example.module.css"
 
@@ -34,7 +35,7 @@ function MeetingSpread() {
         </div>
       </div>)}
     </div>
-    <p className={styles.review}><strong>共有する前に</strong><span>作成担当はまだ未定です。「来週」の具体的な日付も、元のメモだけでは決められません。足りない情報は人が確かめます。</span></p>
+    <p className={styles.review}><strong>共有する前に</strong><span><Sentences>作成担当はまだ未定です。「来週」の具体的な日付も、元のメモだけでは決められません。足りない情報は人が確かめます。</Sentences></span></p>
   </figure>
 }
 

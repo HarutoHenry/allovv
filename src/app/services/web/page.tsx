@@ -1,4 +1,3 @@
-import { Fragment } from "react"
 import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
@@ -6,7 +5,8 @@ import { JsonLd } from "@/components/json-ld"
 import { PlanRow } from "@/components/services/plan-row"
 import { ReflowCanvas } from "@/components/services/reflow-canvas"
 import { FrameMark } from "@/components/services/frame-mark"
-import { PhraseWrap } from "@/components/phrase-wrap"
+import { CopyLine, PhraseWrap } from "@/components/phrase-wrap"
+import { ServiceLines as Lines } from "@/components/services/service-lines"
 import { ORG_ID, SITE_URL, breadcrumbJsonLd, pageMetadata } from "@/lib/seo"
 
 export const metadata = pageMetadata({
@@ -16,7 +16,7 @@ export const metadata = pageMetadata({
   path: "/services/web",
 })
 
-// 本文の改行の目印。\n＝768px 以上で改行、| ＝制作の流れが横4列になる 1280px 以上だけで改行（スマホは幅なりに流す）、^＝どの幅でも改行、{ }＝途中で折り返さない語句
+// 本文の改行の目印。\n＝文末か768px 以上で改行、| ＝制作の流れが横4列になる 1280px 以上だけで改行（スマホは幅なりに流す）、^＝どの幅でも改行、{ }＝途中で折り返さない語句
 const included = [
   {
     title: "スマートフォン表示",
@@ -58,36 +58,6 @@ const flow = [
     body: "公開して終わりにはしません。\n{ご自身で更新される場合は、}|{操作のご説明までいたします。}",
   },
 ]
-
-// 「パソコン・スマホ・タブレット」「個人・フリーランス」のように「・」でつないだ語は、途中で折り返さない
-const JOINED = /([\p{Script=Katakana}\p{Script=Han}ー]+(?:・[\p{Script=Katakana}\p{Script=Han}ー]+)+)/u
-function keepJoined(text: string) {
-  return text.split(JOINED).map((part, i) =>
-    i % 2 === 1 ? (
-      <span key={i} className="whitespace-nowrap">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  )
-}
-
-// 改行の目印（\n と | と ^）の付いた本文を描く。^ はどの幅でも改行。{ } で囲んだ語句は途中で折り返さない（スマホで「構成で／あれば」のように割れるのを防ぐ）
-function Lines({ text }: { text: string }) {
-  return text.split(/(\n|\||\^|\{[^}]*\})/).map((part, i) => {
-    if (part === "\n") return <br key={i} className="hidden md:block" />
-    if (part === "|") return <br key={i} className="hidden xl:block" />
-    if (part === "^") return <br key={i} />
-    if (part.startsWith("{"))
-      return (
-        <span key={i} className="whitespace-nowrap">
-          {part.slice(1, -1)}
-        </span>
-      )
-    return <Fragment key={i}>{keepJoined(part)}</Fragment>
-  })
-}
 
 const targets = [
   "ホームページを持っていない、{名刺と電話だけで}営業している",
@@ -275,8 +245,8 @@ export default function WebProductionPage() {
                 className="svc-jp svc-enter mt-6 md:mt-8 max-w-[36em] text-white/75 text-[15px] md:text-[17px] leading-[1.9] text-pretty"
                 style={{ "--d": "380ms" } as React.CSSProperties}
               >
-                伝えたいことが伝わる、シンプルで見やすいホームページを。<br className="hidden sm:block" />
-                公開したあとの<span className="whitespace-nowrap">運用まで含めて</span>ご相談いただけます。
+                <CopyLine>伝えたいことが伝わる、<wbr />シンプルで見やすいホームページを。</CopyLine>
+                <CopyLine>公開したあとの運用まで含めて<wbr />ご相談いただけます。</CopyLine>
               </p>
             </div>
 
@@ -392,7 +362,7 @@ export default function WebProductionPage() {
               ))}
             </ol>
             <p className="svc-jp mt-16 md:mt-20 pt-8 border-t border-white/10 text-white/80 text-[17px] leading-[1.9]">
-              <strong className="text-[#9fe8dc] font-bold whitespace-nowrap">最短5営業日</strong>から。<span className="whitespace-nowrap">内容によって期間は変わります。</span>
+              <strong className="text-[#9fe8dc] font-bold whitespace-nowrap">最短5営業日</strong>から。<span className="inline-block max-w-full text-balance">内容によって期間は変わります。</span>
             </p>
           </div>
         </section>

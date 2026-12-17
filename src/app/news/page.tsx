@@ -39,7 +39,7 @@ export default function NewsPage() {
                 <span className={`inline-block px-3 py-1 text-xs font-medium rounded-full shrink-0 ${item.categoryColor}`}>
                   {item.category}
                 </span>
-                <span className="text-navy text-sm leading-relaxed group-hover:text-accent-purple transition-colors">
+                <span className="text-navy text-sm leading-relaxed text-balance group-hover:text-accent-purple transition-colors">
                   {item.title}
                 </span>
               </Link>

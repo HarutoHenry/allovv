@@ -38,7 +38,7 @@
 .lead .title span { display: block; }
 .lead .title span:last-child { color: var(--spot); }
 .intro { max-width: 26em; text-wrap: balance; word-break: auto-phrase; color: #d6e4e3; line-height: 1.9; font-size: clamp(1rem,1.3vw,1.09rem); }
-.intro > span { display: inline-block; max-width: 100%; }
+.intro > span { display: block; text-wrap: balance; }
 .consultFees { display: table; padding-block: .7rem; margin-top: .25rem; color: #c9e5e0; font-size: .9rem; text-decoration: underline; text-underline-offset: .3em; }
 .art {
   position: relative; isolation: isolate;
@@ -208,7 +208,6 @@
 }
 .story[data-topic="industry-ai"] .title span { animation: none; }
 .story[data-topic="industry-ai"] .intro { font-size: clamp(.91rem, 3.78cqi, 1.09rem); color: #e2ecea; }
-.story[data-topic="industry-ai"] .intro > span { display: block; text-wrap: pretty; }
 .story[data-topic="industry-ai"] .contents {
   display: block; border-color: #98c7c55e; padding-block: 1rem;
 }
@@ -234,7 +233,7 @@
 .story[data-topic="industry-ai"] .ending h2 { font-size: clamp(1.4rem, 2.7vw, 2.2rem); }
 .story[data-topic="industry-ai"] .ending h2 span { display: inline-block; }
 .story[data-topic="industry-ai"] .ending h2 span:first-child { color: var(--spot); }
-.story[data-topic="industry-ai"] .ending h2 + p { line-break: strict; text-wrap: pretty; }
+.story[data-topic="industry-ai"] .ending h2 + p { line-break: strict; text-wrap: balance; }
 .story[data-topic="industry-ai"] .related a { line-height: 1.75; font-size: .94em; }
 @media (min-width: 680px) and (max-width: 869px) {
   .story[data-topic="industry-ai"] .contents a { padding-inline: 1.65vw; gap: .66em; }

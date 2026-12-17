@@ -1,5 +1,4 @@
 import { TrainingDetails } from "@/components/services/service-details"
-import { Fragment } from "react"
 import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
@@ -9,6 +8,7 @@ import { TrainingCanvas } from "@/components/services/training-canvas"
 import { TrainingMark } from "@/components/services/training-mark"
 import { TrainingScene } from "@/components/services/training-scene"
 import { PhraseWrap } from "@/components/phrase-wrap"
+import { ServiceLines as Lines } from "@/components/services/service-lines"
 import { ORG_ID, SITE_URL, breadcrumbJsonLd, pageMetadata } from "@/lib/seo"
 
 export const metadata = pageMetadata({
@@ -28,7 +28,7 @@ const specs = [
   { label: "受講後", value: "社内マニュアル", note: "{受講後に見返せる形で}{お渡しします}" },
 ]
 
-// 本文の改行の目印。\n＝768px 以上で改行、^＝どの幅でも改行、{ }＝途中で折り返さない語句
+// 本文の改行の目印。\n＝文末か768px 以上で改行、^＝どの幅でも改行、{ }＝途中で折り返さない語句
 const topics = [
   {
     title: "{生成AIの基礎と、}^{やってはいけないこと}",
@@ -51,38 +51,6 @@ const topics = [
     body: "{会議の準備や}{内容のまとめなど、}^{会議でのAIの使い方を扱います。}",
   },
 ]
-
-// 「オンライン・貴社」のように「・」でつないだ語は、途中で折り返さない
-const JOINED = /([\p{Script=Katakana}\p{Script=Han}ー]+(?:・[\p{Script=Katakana}\p{Script=Han}ー]+)+)/u
-function keepJoined(text: string) {
-  return text.split(JOINED).map((part, i) =>
-    i % 2 === 1 ? (
-      <span key={i} className="whitespace-nowrap">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  )
-}
-
-// 改行の目印（\n と ^）の付いた本文を描く。{ } で囲んだ語句は途中で折り返さない（スマホで「持ち／帰れます」のように割れるのを防ぐ）。
-// 語句の後ろには <wbr> を置く。Chrome の語句単位の折り返し（auto-phrase）は「学ぶ｜社員」のような語句の境目で
-// 折り返さないことがあり、2つの語句がつながったまま 320px の枠からはみ出したため
-function Lines({ text }: { text: string }) {
-  return text.split(/(\n|\^|\{[^}]*\})/).map((part, i) => {
-    if (part === "\n") return <br key={i} className="hidden md:block" />
-    if (part === "^") return <br key={i} />
-    if (part.startsWith("{"))
-      return (
-        <Fragment key={i}>
-          <span className="whitespace-nowrap">{part.slice(1, -1)}</span>
-          <wbr />
-        </Fragment>
-      )
-    return <Fragment key={i}>{keepJoined(part)}</Fragment>
-  })
-}
 
 function Arrow() {
   return (
@@ -190,7 +158,7 @@ function TopicGlyph({ kind }: { kind: number }) {
 // 受講後にお渡しする社内マニュアルの印。ヒーローの帯で、書き上げた型が綴じられていく束と同じ形
 function ManualGlyph() {
   return (
-    <svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true" className="shrink-0">
+    <svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true" className="w-7 shrink-0 sm:w-9">
       <rect x="9.75" y="7.75" width="24" height="32" rx="3" fill="#3f6f6c" stroke="#0f1e24" strokeWidth="1.5" />
       <rect x="4.75" y="3.75" width="24" height="32" rx="3" fill="#7dd8ca" stroke="#0f1e24" strokeWidth="1.5" />
       {[11, 17, 23].map((y, i) => (
@@ -380,12 +348,11 @@ export default function AiTrainingPage() {
             <p className="svc-jp svc-rise mt-10 md:mt-14 max-w-[40em] text-white/70 text-[15px] md:text-[17px] leading-[1.95]">
               <Lines text={"研修では、{普段お使いの書類や}{日々の業務を}{そのまま教材にします。}\n{練習した内容を、}{そのまま日々の仕事に}{持ち帰れます。}"} />
             </p>
-            <p className="svc-jp mt-16 md:mt-20 pt-8 border-t border-white/10 flex items-center gap-5 text-white/80 text-[15px] md:text-[17px] leading-[1.9]">
+            <p className="svc-jp mt-16 md:mt-20 pt-8 border-t border-white/10 flex items-center gap-3 sm:gap-5 text-white/80 text-[15px] md:text-[17px] leading-[1.9]">
               <ManualGlyph />
-              <span>
-                {"受講後には、見返せる"}
-                <strong className="text-[#9fe8dc] font-bold whitespace-nowrap">社内マニュアル</strong>
-                <span className="whitespace-nowrap">をお渡しします。</span>
+              <span className="min-w-0 text-balance">
+                受講後には、見返せる<wbr />
+                <span className="inline-block max-w-full text-balance"><strong className="text-[#9fe8dc] font-bold">社内マニュアル</strong>をお渡しします。</span>
               </span>
             </p>
           </div>

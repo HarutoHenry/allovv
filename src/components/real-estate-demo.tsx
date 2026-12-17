@@ -19,7 +19,7 @@ export function RealEstateDemo() {
         </header>
 
         <RealEstateFilm />
-        <p className="mt-6 text-center text-sm leading-relaxed">
+        <p className="mt-6 text-center text-balance text-sm leading-relaxed">
           <Link href="/guides/real-estate-ai" className="text-[#286d5e] underline underline-offset-4">不動産の現場で、どこから仕組み化するかを見る</Link>
         </p>
       </div>

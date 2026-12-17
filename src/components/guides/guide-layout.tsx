@@ -1,3 +1,4 @@
+import { Sentences } from "@/components/phrase-wrap"
 import Link from "next/link"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
@@ -35,7 +36,7 @@ export function GuideLayout({ title, description, path, image, topic, sections, 
         <header className="mt-12">
           <p className="font-display text-sm tracking-widest text-[#42665e]">ALLOVV GUIDE</p>
           <h1 className="mt-5 text-[clamp(1.9rem,4.7vw,3.25rem)] font-bold leading-[1.45] text-balance">{title}</h1>
-          <p className="mt-7 text-[16px] md:text-lg leading-[1.95] text-[#3f5b58]">{description}</p>
+          <p className="mt-7 text-[16px] md:text-lg leading-[1.95] text-[#3f5b58]"><Sentences>{description}</Sentences></p>
           <p className="mt-6 text-xs text-[#526965]">編集：Allovv · 更新・情報確認日：<time dateTime={modified}>{new Date(modified).toLocaleDateString("ja-JP", { dateStyle: "long", timeZone: "Asia/Tokyo" })}</time></p>
         </header>
         <nav aria-label="目次" className="mt-10 border-y border-[#1a2e35]/15 py-7">
@@ -47,7 +48,7 @@ export function GuideLayout({ title, description, path, image, topic, sections, 
         <div className="guide-copy">{children}</div>
         <aside className="mt-16 bg-[#dff2ec] rounded-2xl p-7 md:p-10">
           <h2 className="text-xl md:text-2xl font-bold leading-relaxed">自社の業務に当てはめて、相談する</h2>
-          <p className="mt-4 text-[15px] leading-[1.9]">「誰が、何を使って、何を作っているか」からお聞かせください。Allovvは業務の洗い出しから、AIの実装・使い方の標準化まで支援します。</p>
+          <p className="mt-4 text-[15px] leading-[1.9]"><Sentences>「誰が、何を使って、何を作っているか」からお聞かせください。Allovvは業務の洗い出しから、AIの実装・使い方の標準化まで支援します。</Sentences></p>
           <div className="mt-7 flex flex-wrap gap-5 text-sm font-bold">
             <Link href="/services/ai-consulting" className="underline underline-offset-4">AI導入コンサルの内容・料金</Link>
             <Link href="/services/ai-training" className="underline underline-offset-4">社員向けAI研修</Link>

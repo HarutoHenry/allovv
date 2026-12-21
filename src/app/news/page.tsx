@@ -41,6 +41,9 @@ export default function NewsPage() {
                 </span>
                 <span className="text-navy text-sm leading-relaxed text-balance group-hover:text-accent-purple transition-colors">
                   {item.title}
+                  {item.subtitle && (
+                    <span className="mt-1 block text-xs text-[#35655e] text-balance">{item.subtitle}</span>
+                  )}
                 </span>
               </Link>
             ))}

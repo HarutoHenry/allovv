@@ -97,7 +97,7 @@
 /* Keep each sentence on its own line; short phrases can move together. */
 .sentence { display: block; line-break: strict; text-wrap: balance; }
 .sentence > :is(span, strong) { display: inline-block; max-inline-size: 100%; vertical-align: baseline; }
-.flow { width: min(100%, 25rem); min-width: 0; justify-self: center; }
+.flow { width: min(100%, var(--flow-width, 25rem)); min-width: 0; justify-self: center; }
 .flowHeading {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
   gap: .3rem .8rem; margin-bottom: .55rem; color: #204947; font-weight: 700;

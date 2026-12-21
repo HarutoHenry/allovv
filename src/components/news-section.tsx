@@ -39,6 +39,9 @@ export function NewsSection() {
                 </div>
                 <h3 className="flex-1 text-navy text-sm leading-relaxed group-hover:text-accent-purple transition-colors">
                   {item.title}
+                  {item.subtitle && (
+                    <span className="mt-1 block text-xs text-[#35655e] text-balance">{item.subtitle}</span>
+                  )}
                 </h3>
                 <svg
                   className="hidden md:block w-4 h-4 text-navy/30 shrink-0 transition-all group-hover:text-accent-purple group-hover:translate-x-1"

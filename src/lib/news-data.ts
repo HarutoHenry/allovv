@@ -4,7 +4,17 @@ export type NewsItem = {
   category: string
   categoryColor: string
   title: string
+  subtitle?: string
+  description?: string
   body: string
+  caseStudy?: {
+    heading: string
+    solution: string[]
+    video?: "jusetsu"
+    customerFeedback: string[]
+    closing: string
+    relatedLink: { href: string; label: string }
+  }
   /** 記事上部に置くメイン画像（public 配下の絶対パス） */
   image?: string
   imageAlt?: string
@@ -12,6 +22,36 @@ export type NewsItem = {
 }
 
 export const newsItems: NewsItem[] = [
+  {
+    slug: "real-estate-ai-workflow",
+    date: "2026.12.22",
+    category: "取り組み",
+    categoryColor: "bg-accent-mint/45 text-[#215f58]",
+    title: "不動産業務のAI仕組み化に取り組んでいます。",
+    subtitle: "重説作成の手入力を減らし、業務の負担を軽く。",
+    description: "登記事項証明書や販売図面をもとに、AIがいつものExcelに重要事項説明書の下書きを作る仕組みです。資料の取り込みから宅建士の確認までを動画で紹介し、実際にお使いのお客様の声をお届けします。",
+    body: `登記事項証明書から地番をExcelに写し、面積を確かめるためにまた同じ資料を開く。売買の重要事項説明書（重説）を作るとき、思いのほか時間を取られるのが、この繰り返しです。
+
+まだ検討中の物件でも、手元の資料でいったん重説の形にしておきたい。そんなとき、もっと手軽に下書きを用意できないか。そこでAllovvは、不動産会社のご担当者に普段の作業を伺い、一緒に転記の手順を見直しました。`,
+    caseStudy: {
+      heading: "いつものExcelに、重説の下書きを。",
+      solution: [
+        "下書きに使うのは、これまでと同じExcelのひな形です。登記事項証明書や販売図面を取り込むと、AIが所在地や登記簿面積を読み取り、\nそれぞれの欄に転記します。",
+        "たとえば、資料に登記簿面積しか載っていなければ、実測面積の欄は「要確認」。担当者が次に何を調べればよいかを示す目印です。",
+        "担当者が下書きを元の資料と照らし合わせ、不足分を調べて書き加えたら、\n最後は宅地建物取引士が内容を確認します。",
+      ],
+      video: "jusetsu",
+      customerFeedback: [
+        "手で入力する項目がぐっと減った分、重説を作る時間も短くなりました。",
+        "特に助かるのは、まだ検討中の物件で、ひとまず重説の形にしてみたいときです。手元の資料ですぐに下書きを作れるので、AIを使うハードルもずいぶん下がったと感じています。",
+      ],
+      closing: "重説作成は、Allovvが取り組む不動産業務の仕組み化の一例です。物件情報の登録や書類への転記など、手間のかかる作業を一つお聞かせください。普段のお仕事の流れを伺いながら、AIで改善できる業務を見つけ、\n実装から定着まで伴走いたします。",
+      relatedLink: {
+        href: "/guides/real-estate-ai#listing",
+        label: "物件ポータルへの入力例を見る",
+      },
+    },
+  },
   {
     slug: "hyogo-fudosan-club-2026",
     date: "2026.08.30",

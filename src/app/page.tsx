@@ -11,6 +11,7 @@ import { AboutSection } from "@/components/about-section"
 import { ContactSection } from "@/components/contact-section"
 import { Footer } from "@/components/footer"
 import { HashScroll } from "@/components/hash-scroll"
+import { newsList } from "@/lib/news-data"
 import { pageMetadata, siteDescription, siteTitle } from "@/lib/seo"
 
 export const metadata = pageMetadata({
@@ -32,7 +33,7 @@ export default function Home() {
         <RealEstateDemo />
         <CreativeSection />
         <PhilosophySection />
-        <NewsSection />
+        <NewsSection items={newsList} />
         <BlogSection />
         <AboutSection />
         <ContactSection />

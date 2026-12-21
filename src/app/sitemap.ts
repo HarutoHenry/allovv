@@ -7,8 +7,8 @@ import { guideUpdatedAt } from "@/lib/guide-dates"
 // 更新日（lastModified）は確かな日付があるお知らせだけに付ける。ビルドのたびに今日の日付を
 // 入れると、Google は更新日を当てにしなくなる
 export default function sitemap(): MetadataRoute.Sitemap {
-  const date = (d: string) => new Date(`${d.replace(/\./g, "-")}T00:00:00+09:00`)
-  const latestNews = newsItems.map((n) => n.date).sort().at(-1)
+  const date = (d: string) => new Date(`${d}T00:00:00+09:00`)
+  const latestNews = newsItems.map((item) => item.publishedTime).sort().at(-1)
 
   return [
     { url: SITE_URL },
@@ -21,9 +21,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/about` },
     { url: `${SITE_URL}/faq` },
     { url: `${SITE_URL}/news`, ...(latestNews && { lastModified: date(latestNews) }) },
-    ...newsItems.map((n) => ({
-      url: `${SITE_URL}/news/${n.slug}`,
-      lastModified: date(n.date),
+    ...newsItems.map(({ path, publishedTime }) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: date(publishedTime),
     })),
     { url: `${SITE_URL}/privacy` },
     { url: `${SITE_URL}/legal` },

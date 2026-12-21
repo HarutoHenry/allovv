@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { newsItems } from "@/lib/news-data"
+import { newsList } from "@/lib/news-data"
+import { NewsBadge, NewsListTitle } from "@/components/news-summary"
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { JsonLd } from "@/components/json-ld"
@@ -27,23 +28,18 @@ export default function NewsPage() {
           </h1>
 
           <div className="divide-y divide-navy/10">
-            {newsItems.map((item) => (
+            {newsList.map((item) => (
               <Link
-                key={item.slug}
-                href={`/news/${item.slug}`}
+                key={item.path}
+                href={item.path}
                 className="flex flex-col sm:flex-row sm:items-center gap-3 py-7 group hover:bg-navy/[0.02] -mx-4 px-4 rounded-lg transition-colors"
               >
                 <span className="font-display text-sm text-navy/40 shrink-0 w-28">
                   {item.date}
                 </span>
-                <span className={`inline-block px-3 py-1 text-xs font-medium rounded-full shrink-0 ${item.categoryColor}`}>
-                  {item.category}
-                </span>
+                <NewsBadge item={item} className="shrink-0" />
                 <span className="text-navy text-sm leading-relaxed text-balance group-hover:text-accent-purple transition-colors">
-                  {item.title}
-                  {item.subtitle && (
-                    <span className="mt-1 block text-xs text-[#35655e] text-balance">{item.subtitle}</span>
-                  )}
+                  <NewsListTitle item={item} />
                 </span>
               </Link>
             ))}

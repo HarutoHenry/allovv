@@ -55,6 +55,21 @@ for url in urls:
     assert len(page.json)>=2,path
     print('PASS',path)
 assert len({p.title for p in pages.values()})==len(pages),'duplicate titles'
+news_paths = [path for path in pages if path.startswith('/news/')]
+assert news_paths, 'no articles in sitemap'
+for path in news_paths:
+    page = pages[path]
+    articles = [obj for obj in page.json if obj.get('@type') == 'NewsArticle']
+    assert len(articles) == 1, (path, 'NewsArticle')
+    article = articles[0]
+    assert article['url'] == page.canon[0], path
+    assert article['description'] == page.meta['description'], path
+    assert article['datePublished'] == page.meta['article:published_time'], path
+    assert article['headline'] in ''.join(page.text), path
+    assert path in pages['/news'].links, (path, 'missing from news archive')
+latest = max(news_paths, key=lambda path: pages[path].meta['article:published_time'])
+assert latest in pages['/'].links, (latest, 'latest article missing from home')
+print('PASS news listings and NewsArticle metadata', len(news_paths))
 for path,page in pages.items():
     for href in page.links:
         target=urllib.parse.urlsplit(urllib.parse.urljoin(PUBLIC+path,href))

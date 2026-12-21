@@ -1,32 +1,38 @@
-export type NewsItem = {
+const categoryColors = {
+  取り組み: "bg-accent-mint/45 text-[#215f58]",
+  イベント: "bg-accent-mint/45 text-[#2f7f74]",
+  お知らせ: "bg-accent-purple/15 text-[#7a6ba8]",
+}
+
+export type NewsCaseStudy = {
+  heading: string
+  solution: string[]
+  video?: "jusetsu"
+  customerFeedback: string[]
+  closing: string
+  relatedLink: { href: string; label: string }
+}
+
+type NewsEntry = {
   slug: string
   date: string
-  category: string
-  categoryColor: string
+  category: keyof typeof categoryColors
   title: string
   subtitle?: string
   description?: string
   body: string
-  caseStudy?: {
-    heading: string
-    solution: string[]
-    video?: "jusetsu"
-    customerFeedback: string[]
-    closing: string
-    relatedLink: { href: string; label: string }
-  }
+  caseStudy?: NewsCaseStudy
   /** 記事上部に置くメイン画像（public 配下の絶対パス） */
   image?: string
   imageAlt?: string
   imageCaption?: string
 }
 
-export const newsItems: NewsItem[] = [
+const entries: NewsEntry[] = [
   {
     slug: "real-estate-ai-workflow",
     date: "2026.12.22",
     category: "取り組み",
-    categoryColor: "bg-accent-mint/45 text-[#215f58]",
     title: "不動産業務のAI仕組み化に取り組んでいます。",
     subtitle: "重説作成の手入力を減らし、業務の負担を軽く。",
     description: "登記事項証明書や販売図面をもとに、AIがいつものExcelに重要事項説明書の下書きを作る仕組みです。資料の取り込みから宅建士の確認までを動画で紹介し、実際にお使いのお客様の声をお届けします。",
@@ -56,7 +62,6 @@ export const newsItems: NewsItem[] = [
     slug: "hyogo-fudosan-club-2026",
     date: "2026.08.30",
     category: "イベント",
-    categoryColor: "bg-accent-mint/45 text-[#2f7f74]",
     title: "兵庫不動産クラブ 納涼例会に参加しました",
     image: "/images/news/hyogo-fudosan-club-2026.jpg",
     imageAlt: "兵庫不動産クラブ 納涼例会の集合写真",
@@ -75,7 +80,6 @@ Allovvは不動産・M&A・自動車・士業・飲食・人材派遣など、�
     slug: "business-succession-handover-2026",
     date: "2026.08.08",
     category: "お知らせ",
-    categoryColor: "bg-accent-purple/15 text-[#7a6ba8]",
     title: "事業承継時の引き継ぎをスムーズに",
     body: `事業承継でつまずくのは、株式や資産の手続きよりも、日々の業務そのものの引き継ぎです。長年ひとりの担当者が回してきた仕事は、その判断基準がどこにも書かれていないまま動いています。Allovvでは、こうした業務をまず洗い出し、AIで置き換えられるところから実装していく支援を行っています。
 
@@ -124,7 +128,6 @@ Allovvは不動産・M&A・自動車・士業・飲食・人材派遣など、�
     slug: "opportunity-loss-report-2026",
     date: "2026.06.01",
     category: "お知らせ",
-    categoryColor: "bg-accent-purple/15 text-[#7a6ba8]",
     title: "問い合わせ返信の遅れが招く機会損失と、業務から見直すAI活用",
     body: `問い合わせへの返信が遅れると、それだけで商談の機会が失われていきます。ただし返信の遅れは、担当者の努力不足ではなく、業務の組み立て方から生まれていることがほとんどです。海外の調査データを手がかりに、遅れが生まれる構造と、AIを使った見直し方を整理します。
 
@@ -170,7 +173,6 @@ https://hbr.org/2011/03/the-short-life-of-online-sales-leads`
     slug: "it-subsidy-support-2026",
     date: "2026.06.01",
     category: "お知らせ",
-    categoryColor: "bg-accent-purple/15 text-[#7a6ba8]",
     title: "AI導入に活用できる補助金のご案内",
     body: `AIツールの導入を検討している企業様に向けて、国が実施している補助金制度をご紹介します。うまく活用することで、導入コストを大幅に抑えることが可能です。
 
@@ -211,3 +213,18 @@ https://it-shien.smrj.go.jp
 https://it-shien.smrj.go.jp`
   }
 ]
+
+export const newsItems = entries.map((entry) => ({
+  ...entry,
+  path: `/news/${entry.slug}`,
+  publishedTime: entry.date.replaceAll(".", "-"),
+  description: entry.description ?? entry.body.slice(0, 120).replace(/[#*\n]/g, ""),
+  categoryColor: categoryColors[entry.category],
+}))
+
+// トップのクライアントコンポーネントには一覧で使う項目だけを渡す。
+export const newsList = newsItems.map(({ path, date, category, categoryColor, title, subtitle }) => ({
+  path, date, category, categoryColor, title, subtitle,
+}))
+
+export type NewsListItem = (typeof newsList)[number]

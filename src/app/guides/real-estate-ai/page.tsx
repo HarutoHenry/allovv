@@ -1,5 +1,5 @@
 import { CopyLine } from "@/components/phrase-wrap"
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import { GuideLayout } from "@/components/guides/guide-layout"
 import { JusetsuFlow } from "@/components/guides/jusetsu-flow"
@@ -71,7 +71,7 @@ export default function RealEstateAiGuide() {
           <div className={estate.diagram}>
             <a className={estate.sheet} href="/images/initiatives/property-sales-sheet-sample.svg" aria-label="架空の物件の販売図面を拡大して見る">
               <b>販売図面</b>
-              <Image src="/images/initiatives/property-sales-sheet-sample.svg"
+              <SiteImage src="/images/initiatives/property-sales-sheet-sample.svg"
                 width={960} height={680} unoptimized alt="架空の中古マンションの販売図面。間取り図、販売価格、物件概要を掲載。" />
               <small>見本を拡大 <span aria-hidden="true">⤢</span></small>
             </a>

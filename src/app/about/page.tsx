@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react"
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import { Cormorant_Garamond, Shippori_Mincho } from "next/font/google"
 import { Navigation } from "@/components/navigation"
@@ -105,7 +105,7 @@ export default function AboutPage() {
               </div>
 
               <figure className={`${s.at} ${s.photo} ${s.settle} ${s.rise} overflow-hidden`} style={delay(150)}>
-                <Image
+                <SiteImage
                   src="/images/profile/founder-portrait.webp"
                   alt="Allovv 代表 三沼 春斗"
                   fill
@@ -160,7 +160,7 @@ export default function AboutPage() {
               {/* 下端の飾り。東京と紺の円、富士山の帯（右端の紺の柱は 2026-10-06「右下のこれいらないね」で外した）。
                   東京・富士山・霧の円は下へ向けて背景に溶かす（2026-10-05「パッキリわけるんじゃなくて、グラデーションで」） */}
               <div aria-hidden className={`${s.at} ${s.skyline}`}>
-                <Image
+                <SiteImage
                   src="/images/profile/founder-skyline.webp"
                   alt=""
                   fill
@@ -181,7 +181,7 @@ export default function AboutPage() {
 
               <span aria-hidden className={`${s.at} ${s.mist}`} />
               <div aria-hidden className={`${s.at} ${s.fuji}`}>
-                <Image
+                <SiteImage
                   src="/images/profile/founder-fuji.webp"
                   alt=""
                   fill

@@ -1,11 +1,12 @@
 "use client"
 
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { NOTE_PROFILE_URL, type NoteArticle } from "@/lib/note"
 
 export function BlogGrid({ articles }: { articles: NoteArticle[] }) {
-  const { ref, isVisible } = useScrollAnimation()
+  // スマホでは8件が縦に並ぶため、一覧の先頭が見えた時点で表示する。
+  const { ref, isVisible } = useScrollAnimation(0)
 
   return (
     <div ref={ref} className="max-w-[1160px] mx-auto px-5">
@@ -39,17 +40,18 @@ export function BlogGrid({ articles }: { articles: NoteArticle[] }) {
               className="glass-card feature-card group flex h-full flex-col overflow-hidden text-left transition-transform duration-500 hover:-translate-y-1.5"
             >
               {/* Eyecatch */}
-              <div className="relative aspect-[1.91/1] w-full overflow-hidden bg-mint-light">
-                {article.eyecatch ? (
-                  <Image
+              <div className="relative aspect-[1.91/1] w-full overflow-hidden soft-gradient-bg">
+                <span aria-hidden="true" className="absolute inset-0 bg-[url('/logo.png')] bg-size-[42%_auto] bg-center bg-no-repeat" />
+                {article.eyecatch && (
+                  <SiteImage
                     src={article.eyecatch}
+                    allowDirectRetry={article.eyecatch.startsWith("https://assets.st-note.com/") ||
+                      article.eyecatch.startsWith("https://d2l930y2yx77uc.cloudfront.net/")}
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw"
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="object-cover transition-transform duration-700 group-hover:scale-105 data-failed:invisible"
                   />
-                ) : (
-                  <div className="absolute inset-0 soft-gradient-bg" />
                 )}
               </div>
 

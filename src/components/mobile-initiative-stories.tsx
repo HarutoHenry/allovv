@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import { useEffect, useRef, type MouseEvent } from "react"
 import { initiativeArticles } from "@/lib/initiative-articles"
 import { mobileHeroMedia } from "@/lib/mobile-hero-media"
@@ -99,7 +99,7 @@ export function MobileInitiativeStories() {
           <header className={styles.heading}>
             <p className="font-display">INITIATIVES</p>
             <h2 id="mobile-initiatives-title" aria-label="Allovvの取り組み">
-              <Image src="/logo.png" alt="Allovv" width={306} height={79} className={styles.wordmark} unoptimized />の<br />取り組み
+              <SiteImage src="/logo.png" alt="Allovv" width={306} height={79} className={styles.wordmark} unoptimized />の<br />取り組み
             </h2>
           </header>
           {initiativeArticles.map(article => {
@@ -107,7 +107,16 @@ export function MobileInitiativeStories() {
             const title = estate ? "AI × 不動産事業" : "AI研修・FDE"
             return (
               <article className={estate ? styles.estate : styles.training} key={article.id}>
-                <div className={styles.photo} aria-hidden="true" />
+                <div className={styles.photo} aria-hidden="true">
+                  <span className={styles.photoFrame}>
+                    <SiteImage
+                      src={estate ? "/images/initiatives/mobile-real-estate.webp" : "/images/initiatives/overview.webp"}
+                      alt=""
+                      fill
+                      unoptimized
+                    />
+                  </span>
+                </div>
                 <div className={styles.copy}>
                   <p className={styles.index} aria-hidden="true">{estate ? "01" : "02"} / 02</p>
                   <h3>{title}</h3>

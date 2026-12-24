@@ -5,9 +5,12 @@
     --liquid-still: url("/videos/hero-0907-mobile-poster.jpg");
     --liquid-image: none;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .introFilm, .track {
-      --liquid-image: image-set(url("/videos/mobile-liquid.avif") type("image/avif"), var(--liquid-still) type("image/jpeg"));
+  /* 非対応のブラウザで image-set() が背景全体を無効にしないよう、静止画を常に下に残す。 */
+  @supports (background-image: image-set(url("") type("image/avif"))) {
+    @media (prefers-reduced-motion: no-preference) {
+      .introFilm, .track {
+        --liquid-image: image-set(url("/videos/mobile-liquid.avif") type("image/avif"), var(--liquid-still) type("image/jpeg"));
+      }
     }
   }
   .introFilm {
@@ -74,28 +77,30 @@
     vertical-align: -.17em;
   }
   .estate, .training { position: relative; isolation: isolate; color: #f3fbfa; }
-  .photo, .photo::after { position: absolute; inset: 0; pointer-events: none; }
+  .photo, .photoFrame, .photoFrame::after { position: absolute; inset: 0; pointer-events: none; }
   .estate .photo { background: radial-gradient(ellipse at 36% 76%, #16353a, #0d2328 45%, #071319 82%); }
   .training .photo { background: #112a39; }
-  .photo::after {
-    content: "";
+  .photoFrame {
     top: auto;
     left: auto;
     width: 54%;
     height: 100%;
-    background:
-      linear-gradient(90deg, #0c202ab8 8%, #0c202ab8 65%, transparent 95%) center / cover no-repeat,
-      url("/images/initiatives/mobile-real-estate.webp") center 54% / cover no-repeat;
     mask-image: linear-gradient(90deg, transparent, black 34%);
   }
-  .training .photo::after {
+  .photoFrame img { object-fit: cover; object-position: center 54%; }
+  .photoFrame::after {
+    content: "";
+    background: linear-gradient(90deg, #0c202ab8 8%, #0c202ab8 65%, transparent 95%);
+  }
+  .training .photoFrame {
     width: 100%;
     mask-image: none;
+  }
+  .training .photoFrame img { object-position: 15% 55%; }
+  .training .photoFrame::after {
     background-image:
       linear-gradient(90deg, #102736f5 3%, #102736e8 35%, #173044d9 59%, #173044bd 82%, transparent 100%),
-      linear-gradient(0deg, #102938f0, #102938db 1.9rem, #10293860 4.6rem, transparent 7rem),
-      url("/images/initiatives/overview.webp");
-    background-position: center, center, 15% 55%;
+      linear-gradient(0deg, #102938f0, #102938db 1.9rem, #10293860 4.6rem, transparent 7rem);
   }
   .copy { position: relative; padding: 2.8rem 7.2%; text-shadow: 0 2px 7px #09212aab; }
   .index { color: #c5e9e2; font-size: .75rem; line-height: 1.4; letter-spacing: .12em; }
@@ -126,7 +131,7 @@
   .track[data-wave] .scene { height: 100%; overflow: hidden; background: #11262c; }
   .track[data-wave] .trainingStop { display: block; position: absolute; top: calc(.83 * var(--scene-height)); }
   .track[data-wave] :is(.estate, .training) { position: static; isolation: auto; }
-  .track[data-wave] .estate .photo::after, .track[data-wave] .training .photo::after { height: 82%; }
+  .track[data-wave] .photoFrame { height: 82%; }
   .track[data-wave] .training .photo {
     z-index: 2;
     clip-path: var(--photo-edge, inset(100% 0 0));

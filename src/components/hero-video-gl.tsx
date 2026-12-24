@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { isAutoplayRefused, loadVideoAsImage } from "@/lib/video-as-image"
-import { mobileHeroMedia } from "@/lib/mobile-hero-media"
+import { mobileHeroMedia, transparentPixel } from "@/lib/mobile-hero-media"
 import styles from "./hero-section.module.css"
 
 const VERT = `
@@ -44,8 +44,6 @@ const TOUCH = "(hover: none)"
 /** ヒーローのリンク配置に合わせ、縦長の画面では専用の構図を選ぶ。 */
 const TALL = "(orientation: portrait)"
 const TOUCH_TALL = `${TOUCH} and ${TALL}`
-/** 1px の透明な GIF。<picture> の mp4 を選ばないブラウザでは、ここに何も映らない */
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
 type Props = {
   src: string
@@ -331,7 +329,7 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster, alphaWebm, i
           if (disposed || !video.paused) return
           showImage()
         },
-        () => { img.src = BLANK },
+        () => { img.src = transparentPixel },
       )
     }
     const tryPlay = () => {
@@ -442,7 +440,7 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster, alphaWebm, i
     <>
       {/* 静止画は動画より下に置く。再生中の映像をReact起動まで覆わない。 */}
       <picture ref={stillRef} className={alphaWebm ? styles.alphaStill : undefined}>
-        {alphaWebm && <source media={mobileHeroMedia} srcSet={BLANK} />}
+        {alphaWebm && <source media={mobileHeroMedia} srcSet={transparentPixel} />}
         <source media={TALL} srcSet={mobilePoster} />
         <img
           src={poster}
@@ -482,7 +480,7 @@ export function HeroVideoGL({ src, poster, mobileSrc, mobilePoster, alphaWebm, i
         <source media={alphaWebm ? motionMedia : TOUCH} type="video/mp4" srcSet={src} />
         <img
           ref={motionRef}
-          src={BLANK}
+          src={transparentPixel}
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover pointer-events-none"

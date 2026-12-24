@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import { GuideLayout } from "@/components/guides/guide-layout"
 import { CopyLine, Sentences } from "@/components/phrase-wrap"
@@ -172,7 +172,7 @@ export default function TrainingFdeGuide() {
       <aside id="listing" aria-label="実際の取り組み">
         <Link id="listing-example" className={styles.project} href={`${initiativeArticles[0].path}#listing`}>
           <div className={styles.blueprint} aria-hidden="true">
-            <Image src="/images/initiatives/property-sales-sheet-sample.svg" width={960} height={680} unoptimized alt="" />
+            <SiteImage src="/images/initiatives/property-sales-sheet-sample.svg" width={960} height={680} unoptimized alt="" />
           </div>
           <div>
             <p>実際の取り組み<span>AI × 不動産事業</span></p>

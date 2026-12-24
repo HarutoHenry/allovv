@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { InstagramIcon, XIcon } from "@/components/social-icons"
@@ -94,7 +94,7 @@ export function AboutSection() {
                 background: "linear-gradient(135deg, rgba(197,245,232,0.25) 0%, rgba(237,231,246,0.25) 100%)"
               }}
             >
-              <Image
+              <SiteImage
                 src="/logo.png"
                 alt="Allovv"
                 width={320}

@@ -1,5 +1,5 @@
 import { CopyLine } from "@/components/phrase-wrap"
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { initiativeArticles, type InitiativeArticle } from "@/lib/initiative-articles"
@@ -51,7 +51,7 @@ function StoryHero({ topic, modified, sections }: {
           {estate ? (
             <div className={styles.art} aria-hidden="true">
               <div className={styles.window}>
-                <Image src={topic.art} alt="" fill sizes="(max-width: 679px) 90vw, (max-width: 1280px) 48vw, 570px" loading="eager" />
+                <SiteImage src={topic.art} alt="" fill sizes="(max-width: 679px) 90vw, (max-width: 1280px) 48vw, 570px" loading="eager" />
               </div>
             </div>
           ) : <HandoverExample />}

@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { SectionHeading } from "./section-heading"
+import { SiteImage } from "./site-image"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { isAutoplayRefused } from "@/lib/video-as-image"
 
@@ -134,8 +135,7 @@ function sizeFor(w: number) {
     カードは指で送る小さな面なので、止まった1枚でも見劣りしない */
 function CardVideo({ slide, playing }: { slide: Slide; playing: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
-  /** 動画を流す幅か。決まるまでは何も置かない（このセクションに着く頃には決まっている）。
-      横幅に余裕のある 768px 以上で動画を流す */
+  /** 画面幅が決まるまでは静止画を置き、768px 以上で動画を流す。 */
   const [motion, setMotion] = useState<boolean | null>(null)
   /** 動画が実際に流れ始めたか。それまでは下に敷いた静止画を見せ、動画は透明にしておく */
   const [live, setLive] = useState(false)
@@ -145,7 +145,10 @@ function CardVideo({ slide, playing }: { slide: Slide; playing: boolean }) {
 
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 768px)")
-    const update = () => setMotion(wide.matches)
+    const update = () => {
+      setMotion(wide.matches)
+      if (!wide.matches) setLive(false)
+    }
     update()
     wide.addEventListener("change", update)
     return () => wide.removeEventListener("change", update)
@@ -213,20 +216,25 @@ function CardVideo({ slide, playing }: { slide: Slide; playing: boolean }) {
     }
   }, [playing, slide.rate, motion, asImage])
 
-  if (motion === null) return null
+  const blend = slide.tint ? { mixBlendMode: "multiply" as const } : undefined
+
   if (!motion) {
+    // 縦長の写真が届く前にも同じ素材の軽いJPEGを表示する。切り替え中の通信断にも残る。
     return (
-      <img
-        src={slide.photo}
-        alt=""
-        decoding="async"
-        className="absolute inset-0 w-full h-full object-cover"
-        style={slide.tint ? { mixBlendMode: "multiply" } : undefined}
-      />
+      <div className="absolute inset-0 bg-cover bg-center" style={{ ...blend, backgroundImage: `url(${slide.still})` }}>
+        {motion === false && (
+          <SiteImage
+            src={slide.photo}
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            className="object-cover data-failed:invisible"
+          />
+        )}
+      </div>
     )
   }
-
-  const blend = slide.tint ? { mixBlendMode: "multiply" as const } : undefined
 
   return (
     <>
@@ -235,11 +243,13 @@ function CardVideo({ slide, playing }: { slide: Slide; playing: boolean }) {
           （2026-09-26 に実機で 01・02 が空になっていた）。画面に何かが出るのを
           動画の都合に預けない */}
       {!live && (
-        <img
+        <SiteImage
           src={slide.still}
           alt=""
-          decoding="async"
-          className="absolute inset-0 w-full h-full object-cover"
+          fill
+          unoptimized
+          loading="eager"
+          className="object-cover"
           style={blend}
         />
       )}
@@ -258,6 +268,7 @@ function CardVideo({ slide, playing }: { slide: Slide; playing: boolean }) {
         preload="none"
         src={slide.video}
         onPlaying={() => setLive(true)}
+        onError={() => setLive(false)}
         className="bg-video absolute inset-0 w-full h-full object-cover"
         style={{ ...blend, opacity: live ? 1 : 0 }}
       />
@@ -396,31 +407,22 @@ export function BusinessSection() {
     return () => observer.disconnect()
   }, [stageRef])
 
-  useEffect(() => () => { timers.current.forEach(clearTimeout) }, [])
-
   /* 登場の締めくくり。カードが立ち上がりきる手前で 01 が自分で開く。
      タイマーは timers に積むので、途中で来訪者が別のカードを押したら goTo 側で
      まとめて止まる＝勝手に 01 へ戻されることがない */
   useEffect(() => {
-    /* 画面から完全に外れたら、開く前の状態まで巻き戻す。カードは画面の外で
-       静かに畳まれ、次に上から降りてきた時にまた 01 が開くところから見られる。
-       expanded だけ戻して active を残すと、2回目は 03 を選んだまま 01 が開いて
-       別のカードへ飛ぶ動きになる */
-    if (!stageIn) {
+    if (!stageIn) return
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    timers.current.push(setTimeout(() => setExpanded(0), reduced ? 0 : OPEN_MS))
+
+    return () => {
+      // 画面を離れたときに移動中のタイマーも止め、再入場時に画像とカードの番号を揃える。
       timers.current.forEach(clearTimeout)
       timers.current = []
       setActive(0)
       setExpanded(null)
       setFilm(0)
-      return
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setExpanded(0)
-      return
-    }
-    const t = setTimeout(() => setExpanded(0), OPEN_MS)
-    timers.current.push(t)
-    return () => clearTimeout(t)
   }, [stageIn])
 
   /** ①広がっている1枚を丸に畳む＋目的のカードを中央へ運ぶ → ②着いてから横に広げる */
@@ -470,6 +472,9 @@ export function BusinessSection() {
 
   return (
     <section id="business" className="relative overflow-hidden pt-20 md:pt-24 pb-16 md:pb-20">
+      {stageIn && slides.map(slide => (
+        <link key={slide.photo} rel="preload" as="image" media="(max-width: 767px)" href={slide.photo} />
+      ))}
       <div>
 
         {/* 背景：選択中のカテゴリの絵を大きくぼかしたもの */}
@@ -483,12 +488,14 @@ export function BusinessSection() {
                 style={{ background: slide.tint, opacity: at(active) === slide ? 1 : 0 }}
               />
             ) : (
-              <img
+              <SiteImage
                 key={slide.num}
                 src={slide.still}
                 alt=""
                 aria-hidden
-                className="absolute inset-0 w-full h-full object-cover transition-opacity duration-500 motion-reduce:transition-none"
+                fill
+                unoptimized
+                className="object-cover transition-opacity duration-500 motion-reduce:transition-none"
                 style={{ filter: "blur(56px)", transform: "scale(1.25)", opacity: at(active) === slide ? 1 : 0 }}
               />
             )

@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { NewsBadge } from "@/components/news-summary"
@@ -95,11 +95,11 @@ export default async function NewsDetailPage({ params }: Props) {
           {item.image && (
             <figure className="mb-12 -mx-5 sm:mx-0">
               <div className="relative aspect-[4/3] sm:rounded-xl overflow-hidden bg-navy/5">
-                <Image
+                <SiteImage
                   src={item.image}
                   alt={item.imageAlt ?? item.title}
                   fill
-                  priority
+                  preload
                   sizes="(min-width: 760px) 720px, 100vw"
                   className="object-cover"
                 />

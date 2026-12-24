@@ -3,7 +3,7 @@
 import { trackEvent } from "@/lib/analytics/client"
 import { useState, useEffect, type MouseEvent } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import { usePathname, useRouter } from "next/navigation"
 import { LiquidNavItem } from "@/components/liquid-nav-item"
 import { SCROLL_TARGET_KEY, animateScrollTo } from "@/components/hash-scroll"
@@ -102,7 +102,7 @@ export function Navigation({ dark = false }: { dark?: boolean } = {}) {
             onClick={handleLogo}
             className="flex items-center translate-y-[8px] lg:translate-y-[10px] 2xl:translate-y-[8px]"
           >
-            <Image
+            <SiteImage
               src="/logo.png"
               alt="Allovv"
               width={200}
@@ -110,7 +110,7 @@ export function Navigation({ dark = false }: { dark?: boolean } = {}) {
               className="h-11 lg:h-[42px] 2xl:h-[45px] w-auto object-contain"
               style={{ background: "transparent" }}
               placeholder="empty"
-              priority
+              preload
               unoptimized
             />
           </Link>

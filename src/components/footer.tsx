@@ -1,4 +1,4 @@
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import { InstagramIcon, XIcon } from "@/components/social-icons"
 
@@ -71,7 +71,7 @@ export function Footer({ seamless = false }: { seamless?: boolean }) {
               className="inline-block opacity-90 hover:opacity-100 transition-opacity"
               aria-label="Allovv トップへ"
             >
-              <Image
+              <SiteImage
                 src="/logo.png"
                 alt="Allovv"
                 width={306}

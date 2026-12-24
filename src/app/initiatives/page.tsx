@@ -1,5 +1,5 @@
 import { CopyLine, Sentences } from "@/components/phrase-wrap"
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
 import Link from "next/link"
 import storyStyles from "@/components/guides/initiative-story.module.css"
 import { Footer } from "@/components/footer"
@@ -64,7 +64,7 @@ export default function InitiativesPage() {
                 <CopyLine>AIを使った制作にも取り組んでいます。</CopyLine>
               </p>
             </div>
-            <Image
+            <SiteImage
               src="/images/initiatives/overview.webp"
               alt=""
               width={960}
@@ -80,7 +80,7 @@ export default function InitiativesPage() {
               <section id={topic.id} key={topic.id} data-topic={topic.id} className={storyStyles.card}>
                 <Link href={topic.path} aria-labelledby={`${topic.id}-category ${topic.id}-title`}>
                   <span className={storyStyles.cardArt}>
-                    <Image src={topic.art} alt="" fill sizes="(min-width: 1152px) 520px, (min-width: 768px) 46vw, 94vw" />
+                    <SiteImage src={topic.art} alt="" fill sizes="(min-width: 1152px) 520px, (min-width: 768px) 46vw, 94vw" />
                   </span>
                   <p id={`${topic.id}-category`} className={storyStyles.category}>{topic.category}</p>
                   <h2 id={`${topic.id}-title`}>{topic.heading.join("")}</h2>

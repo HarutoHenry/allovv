@@ -1,5 +1,6 @@
 import { HeroIntro, MobileInitiativeWindows } from "@/components/hero-content"
-import Image from "next/image"
+import { SiteImage } from "@/components/site-image"
+import { mobileHeroMedia, transparentPixel } from "@/lib/mobile-hero-media"
 import { HeroVideoGL } from "@/components/hero-video-gl"
 import { initiativeArticles } from "@/lib/initiative-articles"
 import styles from "./hero-section.module.css"
@@ -8,6 +9,7 @@ import mobile from "./mobile-hero.module.css"
 export function HeroSection() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
+      <link rel="preload" as="image" media={mobileHeroMedia} href="/videos/hero-0907-mobile-poster.jpg" fetchPriority="high" />
       <div className={styles.inflow} aria-hidden="true" />
       <div className={mobile.introFilm} aria-hidden="true" />
       <HeroIntro />
@@ -18,27 +20,30 @@ export function HeroSection() {
           {initiativeArticles.map((article) => (
             <a key={article.id} href={article.path}
               className={`${styles.lens} ${article.id === "real-estate-ai" ? `${styles.realEstate} ${styles.estatePrint}` : styles.industry}`}>
-              {article.id === "real-estate-ai" ? (
-                <Image
-                  className={styles.thumbnail}
-                  src="/images/initiatives/real-estate-neon.webp"
-                  width={1200}
-                  height={680}
-                  alt={`${article.title}。 ${article.subtitle.join("")}。 ${article.action} →`}
-                  loading="eager"
-                  unoptimized
-                />
-              ) : (
-                <Image
-                  className={styles.trainingThumbnail}
-                  src="/images/initiatives/training-fde-cobalt-window.webp"
-                  width={1350}
-                  height={960}
-                  alt="AI研修・FDE（AI仕組み化）の依頼・取り組みを見る"
-                  loading="eager"
-                  unoptimized
-                />
-              )}
+              <picture className="contents">
+                <source media={mobileHeroMedia} srcSet={transparentPixel} />
+                {article.id === "real-estate-ai" ? (
+                  <SiteImage
+                    className={styles.thumbnail}
+                    src="/images/initiatives/real-estate-neon.webp"
+                    width={1200}
+                    height={680}
+                    alt={`${article.title}。 ${article.subtitle.join("")}。 ${article.action} →`}
+                    loading="eager"
+                    unoptimized
+                  />
+                ) : (
+                  <SiteImage
+                    className={styles.trainingThumbnail}
+                    src="/images/initiatives/training-fde-cobalt-window.webp"
+                    width={1350}
+                    height={960}
+                    alt="AI研修・FDE（AI仕組み化）の依頼・取り組みを見る"
+                    loading="eager"
+                    unoptimized
+                  />
+                )}
+              </picture>
             </a>
           ))}
         </div>

@@ -25,6 +25,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/cases", destination: "/services/ai-consulting", permanent: true }]
   },
+  /* 動画を開くたびに確認の通信が走らないよう、1週間は端末に残す。
+     中身を差し替える時は、ファイル名か末尾の ?v= を必ず変える（同じ名前だと古いものが残る） */
+  async headers() {
+    return [{
+      source: "/videos/:path*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
+    }]
+  },
   images: {
     qualities: [75, 90],
     remotePatterns: [

@@ -45,3 +45,6 @@ next-env.d.ts
 
 # アクセス解析のローカル記録（DB未接続のときだけ使う）
 .analytics-dev.json
+
+# 検索改善の観測記録と未公開の差分
+/.allovv-search/

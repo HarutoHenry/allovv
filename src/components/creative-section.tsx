@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { useVideoAutoplay } from "@/hooks/use-video-autoplay"
 import { isAutoplayRefused, loadVideoAsImage } from "@/lib/video-as-image"
+import { recoverVideo } from "@/lib/video-recovery"
 import { ParticleHeading } from "@/components/particle-heading"
 
 /** 見出しと中身の間隔。他セクションの mb-16 に合わせる */
@@ -17,7 +18,8 @@ const works = [
     en: "Animation",
     lead: "実写では撮れない画を、動きごと設計する。",
     tags: ["SNS広告", "ブランドムービー"],
-    src: "/videos/creative-animation.mp4",
+    src: "/videos/creative-animation-720.mp4",
+    mobileSrc: "/videos/creative-animation-540.mp4",
     poster: "/videos/creative-animation-poster.jpg",
   },
   {
@@ -25,7 +27,8 @@ const works = [
     en: "Fantasy",
     lead: "世界観の作り込みまで、まるごと映像に。",
     tags: ["コンセプト映像", "世界観PV"],
-    src: "/videos/creative-fantasy.mp4",
+    src: "/videos/creative-fantasy-720.mp4",
+    mobileSrc: "/videos/creative-fantasy-540.mp4",
     poster: "/videos/creative-fantasy-poster.jpg",
   },
   {
@@ -33,7 +36,8 @@ const works = [
     en: "Realism",
     lead: "撮影をせずに、実写と見分けのつかない画を。",
     tags: ["商品カット", "実写風CM"],
-    src: "/videos/creative-real.mp4",
+    src: "/videos/creative-real-720.mp4",
+    mobileSrc: "/videos/creative-real-540.mp4",
     poster: "/videos/creative-real-poster.jpg",
   },
 ]
@@ -153,12 +157,20 @@ export function CreativeSection() {
     const videos = videoRefs.current.filter(Boolean) as HTMLVideoElement[]
     if (videos.length === 0) return
 
+    // スマホには小さい版を渡す。まだ何も読んでいない（preload="none"）うちに差し替える
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      videoRefs.current.forEach((video, index) => {
+        const src = works[index].mobileSrc
+        if (video && video.getAttribute("src") !== src) video.src = src
+      })
+    }
+
     /** 再生させたい動画。出入りの境目でパタつかないよう、入り 0.4 / 抜け 0.2 とずらす */
     const wanted = new Set<HTMLVideoElement>()
     /** 勝手に止まった時の再開までの待ち。粘りすぎないよう倍にしていく */
     const backoff = new WeakMap<HTMLVideoElement, number>()
-    /** 読み込み失敗の再試行回数 */
-    const retries = new WeakMap<HTMLVideoElement, number>()
+    /** 画像としての読み込みに失敗した回数 */
+    const imageFails = new WeakMap<HTMLVideoElement, number>()
     const timers = new Set<number>()
     let frame = 0
     /** 動画の代わりに流す画像。見えている（hidden が外れている）ものは画像に切り替え済みで、
@@ -168,7 +180,7 @@ export function CreativeSection() {
     const imageLoads: (() => void)[] = []
     const toImage = (video: HTMLVideoElement) => {
       const img = imageOf(video)
-      if (!img || loading.has(video) || img.dataset.noMotion) return
+      if (!img || loading.has(video) || (imageFails.get(video) ?? 0) >= 3) return
       loading.add(video)
       imageLoads.push(
         loadVideoAsImage(
@@ -181,8 +193,11 @@ export function CreativeSection() {
             img.hidden = false
             video.style.visibility = "hidden"
           },
-          // 画像として読めないブラウザ。二度と試さない
-          () => { img.dataset.noMotion = "1" }
+          // 通信のつまずきなら次は読める。画像として読めないブラウザもあるので3回まで
+          () => {
+            imageFails.set(video, (imageFails.get(video) ?? 0) + 1)
+            loading.delete(video)
+          }
         )
       )
     }
@@ -246,25 +261,14 @@ export function CreativeSection() {
     // ちゃんと進んでいるなら、次に止まった時はまた短い間隔から試す
     const onProgress = (event: Event) => backoff.delete(event.currentTarget as HTMLVideoElement)
 
-    // 読み込みに失敗したまま静止画で固まるのを防ぐ。無限に叩かないよう2回まで
-    const onError = (event: Event) => {
-      const video = event.currentTarget as HTMLVideoElement
-      const count = retries.get(video) ?? 0
-      if (count >= 2) return
-      retries.set(video, count + 1)
-      later(500 * (count + 1), () => {
-        video.load()
-        sync()
-      })
-    }
-
     for (const video of videos) {
       video.addEventListener("canplay", sync)
       video.addEventListener("loadeddata", sync)
       video.addEventListener("pause", onPause)
       video.addEventListener("timeupdate", onProgress)
-      video.addEventListener("error", onError)
     }
+    // 読み込みの失敗や、届かないまま止まった動画の読み直し
+    const stopRecovery = videos.map((video) => recoverVideo(video, () => wanted.has(video), sync))
 
     const onScroll = () => {
       if (frame) return
@@ -286,12 +290,12 @@ export function CreativeSection() {
       preload.disconnect()
       syncPlaybackRef.current = () => {}
       imageLoads.forEach((cancel) => cancel())
+      stopRecovery.forEach((stop) => stop())
       for (const video of videos) {
         video.removeEventListener("canplay", sync)
         video.removeEventListener("loadeddata", sync)
         video.removeEventListener("pause", onPause)
         video.removeEventListener("timeupdate", onProgress)
-        video.removeEventListener("error", onError)
       }
       if (frame) cancelAnimationFrame(frame)
       window.removeEventListener("scroll", onScroll)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Allovvの検索改善チーム"
+  short_description: "検索とAI回答の変化を調べ、相談につながる改善を選んで検証する"
+  default_prompt: "$allovv-search-cycle で前回の結果を点検し、複数の専門担当と今週の改善を一つ選び、ローカルで実装・検証してください。本番公開は保留してください。"

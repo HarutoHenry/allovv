@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { isAutoplayRefused, loadVideoAsImage } from "@/lib/video-as-image"
+import { recoverVideo } from "@/lib/video-recovery"
 
 /** 背景動画を流し続ける。videoRef は <video> に、imageRef はその上に重ねる
     隠した <img> に付ける。自動再生を断られた時（低電力モードの Safari）は、
@@ -18,7 +19,7 @@ export function useVideoAutoplay() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
     let visible = false
     let disposed = false
-    let imageUnsupported = false
+    let imageTries = 0
     let cancelImage: (() => void) | undefined
     const shouldPlay = () => visible && !document.hidden && !motion.matches && !disposed
 
@@ -31,12 +32,16 @@ export function useVideoAutoplay() {
       vid.style.visibility = ""
     }
     const tryImage = () => {
-      if (!img || cancelImage || imageUnsupported || !shouldPlay()) return
+      if (!img || cancelImage || imageTries >= 3 || !shouldPlay()) return
       cancelImage = loadVideoAsImage(img, vid.currentSrc || vid.src, () => {
         if (!shouldPlay() || !vid.paused) return
         img.hidden = false
         vid.style.visibility = "hidden"
-      }, () => { imageUnsupported = true })
+      }, () => {
+        // 通信のつまずきかもしれないので、見張り（recoverVideo）の次の掛け直しでもう一度試す
+        imageTries += 1
+        cancelImage = undefined
+      })
     }
     const sync = () => {
       if (!shouldPlay()) {
@@ -55,7 +60,9 @@ export function useVideoAutoplay() {
       sync()
     })
     io.observe(vid)
+    const stopRecovery = recoverVideo(vid, () => shouldPlay() && img?.hidden !== false, sync)
     vid.addEventListener("pause", sync)
+    vid.addEventListener("canplay", sync)
     document.addEventListener("visibilitychange", sync)
     document.addEventListener("pointerdown", sync)
     motion.addEventListener("change", sync)
@@ -63,7 +70,9 @@ export function useVideoAutoplay() {
     return () => {
       disposed = true
       io.disconnect()
+      stopRecovery()
       vid.removeEventListener("pause", sync)
+      vid.removeEventListener("canplay", sync)
       document.removeEventListener("visibilitychange", sync)
       document.removeEventListener("pointerdown", sync)
       motion.removeEventListener("change", sync)

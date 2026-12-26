@@ -1,2 +1,3 @@
 # CodeGraph の索引と常駐プロセスのソケット。本番には不要で、ソケットはアップロードできずデプロイが失敗する
 .codegraph
+.allovv-search

@@ -276,6 +276,7 @@ export function PhilosophySection() {
           preload="none"
           className="bg-video"
           src="/videos/philosophy-bg.mp4"
+          poster="/videos/philosophy-bg-poster.jpg"
         />
         {/* 自動再生を断られた時（低電力モードの Safari）だけ、同じ mp4 をここで画像として流す */}
         <img ref={imageRef} alt="" hidden />
